@@ -1,0 +1,8 @@
+# secretos y config local
+.env*
+.vercel/
+# fotos reales de tus amigos: NUNCA a un repo público
+amigos/*/fuentes/*
+!amigos/*/fuentes/.gitkeep
+.DS_Store
+__pycache__/

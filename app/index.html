@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Chinder</title>
+<script src="config.js"></script>
+<script src="mini.js"></script>
+<style>
+:root{--g:linear-gradient(135deg,#fd267a,#ff6036);--bg:#111;--card:#1d1d1f;--fg:#fff;--mut:#a1a1a6;--ok:#1fd679;--no:#ff4458;--back:#f5b748}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;touch-action:manipulation}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{overflow:hidden;overflow:clip;height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 10px)}
+header{height:50px;display:flex;align-items:center;justify-content:space-between;flex:none}
+.logo{white-space:nowrap;font-weight:800;font-size:clamp(24px,8vw,30px);letter-spacing:-1.5px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo:before{content:"🔥";-webkit-text-fill-color:initial;margin-right:2px}
+.hud{display:flex;gap:6px}
+.pill{background:#2a2a2d;border-radius:99px;padding:7px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+/* progreso: un punto por perfil, con un espacio entre rondas */
+#prog{display:flex;justify-content:center;align-items:center;gap:5px;height:14px;margin-bottom:8px;flex:none}
+#prog i{width:9px;height:9px;border-radius:50%;background:#48484a;transition:background .2s}
+#prog i.corte{margin-right:14px}
+#prog i.si,#prog i.no{background:#8e8e93}
+#prog i.cur{background:#fff;box-shadow:0 0 0 3px #ffffff33}
+#prog i.lock{background:none;box-shadow:inset 0 0 0 1.5px #48484a}
+#stage{position:relative;flex:1;min-height:0}
+/* tarjeta: el gesto horizontal es el swipe; el vertical hace scroll al perfil completo */
+.card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:var(--card);touch-action:pan-y;will-change:transform;box-shadow:0 10px 30px #0008;transition:transform .25s ease-out}
+.card.atras{transform:scale(.95);pointer-events:none}
+.card.vuelve{animation:vuelve .35s ease-out}
+@keyframes vuelve{from{transform:translateX(-110%) rotate(-12deg)}}
+.scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}
+.scroll::-webkit-scrollbar{display:none}
+.media{position:relative;height:calc(100% - 78px);background:#1d1d1f}
+/* las 3 fotos van apiladas: tocar solo cambia cuál se ve (cambiar el src dejaba la foto pegada).
+   Su fondo es una miniatura borrosa (MINI, ~300 B) que se ve al instante mientras llega la foto */
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;background:center/cover no-repeat}
+.media img.on{opacity:1}
+.bars{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:2}
+.bars i{flex:1;height:4px;border-radius:2px;background:#fff5;box-shadow:0 1px 3px #0004}.bars i.on{background:#fff}
+.nav{position:absolute;top:42%;font-size:38px;line-height:1;color:#fff;opacity:.6;text-shadow:0 1px 8px #000b;pointer-events:none}
+.nav.l{left:8px}.nav.r{right:8px}
+.shade{position:absolute;inset:auto 0 0 0;padding:90px 18px 16px;background:linear-gradient(transparent,#000c 60%)}
+.shade h2{font-size:32px;font-weight:800;line-height:1.1}.shade h2 span{font-weight:400}
+.dist{color:#ddd;font-size:14px;margin:4px 0 10px}
+.more{background:#fff;color:#111;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:800;box-shadow:0 2px 10px #0006}
+.more b{display:inline-block;margin-left:4px;animation:bo 1.4s ease-in-out 3}
+@keyframes bo{50%{transform:translateY(3px)}}
+.det{padding:18px 18px 26px;display:grid;gap:20px}
+.det h3{font-size:12px;letter-spacing:1.2px;color:var(--mut);margin-bottom:7px}
+.det p{font-size:16px;line-height:1.45;color:#eee}
+.det .fin{text-align:center;color:var(--mut);font-size:13px;padding-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips span{background:#2a2a2d;border-radius:99px;padding:6px 12px;font-size:14px}
+.stamp{position:absolute;top:44px;font-size:40px;font-weight:900;border:5px solid;border-radius:10px;padding:2px 10px;opacity:0;z-index:3;pointer-events:none}
+.stamp.like{left:22px;color:var(--ok);transform:rotate(-18deg)}.stamp.nope{right:22px;color:var(--no);transform:rotate(18deg)}
+.actions{flex:none;display:flex;justify-content:center;align-items:center;gap:26px;padding-top:12px}
+.actions button{width:66px;height:66px;border-radius:50%;background:#1d1d1f;font-size:30px;box-shadow:0 4px 16px #0007;border:1px solid #2c2c2e;transition:transform .12s,opacity .2s}
+.actions button:active{transform:scale(.88)}
+.actions #atras{width:50px;height:50px;font-size:24px;font-weight:800;color:var(--back)}
+.actions #atras:disabled{opacity:.25}
+.actions .esp{width:50px}
+.ic{width:1em;height:1em;vertical-align:-.15em}
+.actions #atras .ic{width:26px;height:26px;vertical-align:middle}
+#no{color:var(--no)}#si{color:var(--ok)}
+.ov{position:fixed;inset:0;z-index:10;background:#000e;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + clamp(12px,2.5vh,20px)) 18px calc(env(safe-area-inset-bottom) + clamp(12px,2.5vh,20px));padding:calc(env(safe-area-inset-top) + clamp(12px,2.5dvh,20px)) 18px calc(env(safe-area-inset-bottom) + clamp(12px,2.5dvh,20px));overflow:auto;overscroll-behavior:contain;animation:in .15s ease-out}
+@keyframes in{from{opacity:0}}
+/* centrado que no corta el contenido arriba cuando no cabe (justify-content:center sí lo corta) */
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+.ov h1{font-size:clamp(28px,5.4vh,40px);font-size:clamp(28px,5.4dvh,40px);font-weight:900;line-height:1.05;margin-bottom:clamp(4px,1.2vh,10px);margin-bottom:clamp(4px,1.2dvh,10px)}
+.ov h1.q{font-size:clamp(21px,3.4vh,28px);font-size:clamp(21px,3.4dvh,28px);margin:clamp(6px,1.6vh,14px) 0 0;margin:clamp(6px,1.6dvh,14px) 0 0}
+.ov h1.g{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;padding-right:6px}
+.ov p{font-size:clamp(15px,2.4vh,17px);font-size:clamp(15px,2.4dvh,17px);line-height:1.4;color:#ddd;max-width:400px}
+.ov .face{width:clamp(64px,13vh,120px);width:clamp(64px,13dvh,120px);height:clamp(64px,13vh,120px);height:clamp(64px,13dvh,120px);border-radius:50%;object-fit:cover;border:4px solid #fff;margin:clamp(4px,1vh,10px) auto clamp(6px,1.6vh,14px);margin:clamp(4px,1dvh,10px) auto clamp(6px,1.6dvh,14px);display:block}
+.steps{list-style:none;width:100%;max-width:360px;margin:clamp(12px,2.6vh,22px) 0 6px;margin:clamp(12px,2.6dvh,22px) 0 6px;text-align:left;display:grid;gap:clamp(8px,1.4vh,12px);gap:clamp(8px,1.4dvh,12px)}
+.steps li{display:flex;gap:14px;align-items:center;background:#1d1d1f;border-radius:16px;padding:clamp(10px,1.6vh,14px) 16px;padding:clamp(10px,1.6dvh,14px) 16px;font-size:15px;line-height:1.35;color:#ddd}
+.steps li span{font-size:26px;width:32px;text-align:center;flex:none}.steps b{color:#fff;font-size:17px}
+.tip{font-size:14px!important;color:var(--mut)!important;margin-top:8px;line-height:1.6!important}
+.tip b{color:var(--back)}
+/* tutorial sobre la primera tarjeta: dónde tocar, cómo bajar al perfil, que arrastrar = decidir */
+.tuto{position:absolute;inset:0;z-index:5;border-radius:18px;overflow:hidden;background:#000c;display:grid;grid-template-rows:1fr auto;animation:in .25s ease-out}
+.tuto .zs{display:grid;grid-template-columns:1fr 2fr}
+.tuto .z{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:15px;line-height:1.3;font-weight:700;padding:8px}
+.tuto .z+.z{border-left:2px dashed #fff9}
+.tuto .z i{font-style:normal;font-size:40px;animation:toque 1.2s ease-in-out infinite}
+@keyframes toque{50%{transform:scale(.82)}}
+.tuto .pie{border-top:2px dashed #fff9;padding:12px 14px 14px;text-align:center;font-size:15px;line-height:1.45}
+.tuto .pie b{color:var(--back)}
+.tuto button{display:block;margin:10px auto 0;background:var(--g);border-radius:99px;padding:11px 30px;font-weight:800;font-size:16px}
+/* foto 3:4 completa: el ancho sale de la altura disponible, así no se recorta la cara ni las piernas */
+.reveal{width:min(100%,300px,30vh);width:min(100%,300px,30dvh);height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:4px solid #fff;margin:6px auto 12px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,10px);gap:clamp(6px,1.2dvh,10px);width:100%;max-width:400px;margin-top:clamp(8px,1.8vh,18px);margin-top:clamp(8px,1.8dvh,18px)}
+.grid button,.big{background:#2a2a2d;border-radius:14px;padding:clamp(10px,1.7vh,15px) 10px;padding:clamp(10px,1.7dvh,15px) 10px;font-weight:700;font-size:16px;transition:transform .1s,opacity .2s}
+.grid button.sel{background:#fff;color:#111}
+.grid button:active,.big:active{transform:scale(.97)}
+.big{background:var(--g);width:100%;max-width:400px;margin-top:clamp(10px,2vh,18px);margin-top:clamp(10px,2dvh,18px);padding:clamp(13px,2vh,17px);padding:clamp(13px,2dvh,17px);font-size:17px}
+.big:disabled{opacity:.35}
+.ghost{background:#2a2a2d}
+.link{margin-top:clamp(2px,.8vh,12px);margin-top:clamp(2px,.8dvh,12px);color:var(--back);font-size:15px;font-weight:700;padding:10px 14px}
+.cup{background:#fff;color:#111;border-radius:16px;padding:clamp(12px,1.8vh,16px) 18px;padding:clamp(12px,1.8dvh,16px) 18px;margin-top:clamp(10px,2vh,18px);margin-top:clamp(10px,2dvh,18px);max-width:400px;text-align:left;border:3px dashed #fd267a}
+.cup>b:first-child{display:block;font-size:13px;letter-spacing:1px;color:#fd267a;margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px;margin-top:14px}
+.kpis div{background:#1d1d1f;border-radius:14px;padding:12px 6px}
+.kpis b{display:block;font-size:32px;font-weight:800;line-height:1.1}.kpis b small{font-size:15px;color:var(--mut);font-weight:600}
+.kpis span{font-size:12px;color:var(--mut)}
+.list{width:100%;max-width:420px;text-align:left;margin-top:14px}
+.row{display:flex;align-items:center;gap:12px;background:#1d1d1f;border-radius:14px;padding:10px;margin-bottom:8px}
+.row img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.row div{flex:1;font-size:14px;line-height:1.35}.row small{color:var(--mut)}
+.row .tag{flex:none;font-size:13px;font-weight:700;color:var(--mut)}.row .tag.ok{color:var(--ok)}
+.row button{flex:none;border-radius:10px;padding:8px 10px;background:#2a2a2d;font-size:13px;font-weight:700}
+.row button.ok{background:var(--ok);color:#000}
+.si-c{color:var(--ok)}.no-c{color:var(--no)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><button class="logo" id="logo" aria-label="Chinder">chinder</button>
+    <div class="hud"><span class="pill" id="score" title="Aciertos">🎯 0</span><button class="pill" id="cups" title="Cupones pendientes">🎟️ 0</button></div></header>
+  <div id="prog" aria-label="Progreso"></div>
+  <div id="stage"></div>
+  <div class="actions"><button id="atras" aria-label="Deshacer la última decisión"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="no" aria-label="Rechazar">✕</button><button id="si" aria-label="Like">♥</button><span class="esp"></span></div>
+</div>
+<script>
+const P = CONFIG.perfiles, R = CONFIG.rondas, NR = R.length, N = P.length;
+// los nombres para adivinar salen de los perfiles (incluye al novio para despistar)
+const AMIGOS = P.map(p => p.amigo).sort((x, y) => x.localeCompare(y, 'es'));
+// revisión de config.js: si algo no cuadra, se avisa en pantalla en vez de fallar en silencio
+const ERROR = !P.some(p => p.id === 'novio') ? 'Falta el perfil con id "novio".'
+  : new Set(P.map(p => p.id)).size !== N ? 'Hay dos perfiles con el mismo id.'
+  : R.reduce((s, r) => s + r, 0) !== N ? `Las rondas (${R.join(' + ')}) tienen que sumar ${N}, la cantidad de perfiles.` : '';
+const src = (id,i) => `fotos/${id}-${i+1}.webp`;
+const PRUEBA = new URLSearchParams(location.search).has('prueba');
+const KEY = 'chinder-v3';
+// desbloqueo a distancia: subir este número y publicar; al recargar el novio pasa a esa ronda (nunca baja)
+const RONDA_MIN = Math.min(CONFIG.rondaMinima || 1, NR);
+// orden aleatorio de las amigas; el novio siempre al final
+const barajar = () => { const a = P.filter(p => p.id !== 'novio').map(p => p.id); for(let i = a.length-1; i > 0; i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]] } return [...a, 'novio'] };
+// estado: cupones[i] es la decisión sobre orden[i] (siempre cupones.length === idx).
+// adiv guarda cada adivinanza y NO se borra al deshacer: deshacer solo cambia ♥/✕, no permite re-adivinar.
+const nuevo = () => ({ronda: PRUEBA ? NR : RONDA_MIN, idx: 0, cupones: [], adiv: {}, empezo: false, orden: barajar()});
+const perfil = i => P.find(p => p.id === S.orden[i]);
+const rondaDe = i => { let s = 0; for(let r = 0; r < NR; r++){ s += R[r]; if(i < s) return r + 1 } return NR };
+const $ = s => document.querySelector(s), stage = $('#stage');
+let S = cargar(), busy = false, vuelve = false;
+
+// shortcut: estado solo en este navegador; si se cambia de celular se parte de cero (el panel permite saltar rondas).
+function cargar(){
+  if(PRUEBA) return nuevo();
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.orden && s.orden.length === P.length && s.orden.every(id => P.some(p => p.id === id)) && s.adiv && s.cupones.length === s.idx){ s.ronda = Math.max(s.ronda, RONDA_MIN); return s } }catch{}
+  return nuevo();
+}
+function guardar(){ if(!PRUEBA) try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch{} }
+
+// precarga desde que abre la página (mientras lee la intro), en el orden en que se van a ver y de a 3:
+// la tarjeta que viene siempre termina primero en vez de repartirse la señal con las 25
+(() => { const cola = [...S.orden.slice(S.idx).flatMap(id => [0,1,2].map(i => src(id,i))), src('novio',3)];
+  const sig = () => { const s = cola.shift(); if(!s) return; const im = new Image(); im.onload = im.onerror = sig; im.src = s };
+  sig(); sig(); sig() })();
+
+function ov(html, cls=''){ cerrar(); const d = document.createElement('div'); d.className = 'ov ' + cls; d.innerHTML = html; document.body.append(d); return d }
+function cerrar(){ document.querySelectorAll('.ov').forEach(o => o.remove()) }
+const pendientes = () => S.cupones.filter(c => !c.hecho).length;
+const puntos = () => Object.values(S.adiv).filter(r => r.ok).length;
+const cupHTML = c => `<div class="cup"><b>${c.tipo === 'Cita' ? '💘 CUPÓN DE CITA' : '⛓️ CUPÓN DE CASTIGO'} · ${c.amigo.toUpperCase()}</b>${c.texto}</div>`;
+const UNDO = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+const deshacerLink = txt => puedeDeshacer() ? `<button class="link" data-a="deshacer">${UNDO} ${txt}</button>` : '';
+
+function hud(){
+  $('#score').textContent = '🎯 ' + puntos();
+  $('#cups').textContent = '🎟️ ' + pendientes() + ' por cobrar';
+  $('#atras').disabled = !puedeDeshacer();
+  $('#prog').innerHTML = S.orden.map((id,i) => { const c = S.cupones[i];
+    return `<i class="${c ? (c.like ? 'si' : 'no') : rondaDe(i) > S.ronda ? 'lock' : i === S.idx ? 'cur' : ''}${i < N-1 && rondaDe(i) !== rondaDe(i+1) ? ' corte' : ''}"></i>` }).join('');
+}
+
+function render(){
+  hud();
+  const fin = S.idx >= P.length, pausa = !fin && rondaDe(S.idx) > S.ronda;
+  $('.actions').style.visibility = fin || pausa || !S.empezo ? 'hidden' : '';
+  if(!S.empezo || fin || pausa) stage.replaceChildren();
+  if(!S.empezo) return intro();
+  if(fin) return final();
+  if(pausa) return ov(`<h1 class="g">Fin de la ronda ${S.ronda}</h1><p>Ya viste a ${S.idx} de ${P.length} chicas. Las demás aparecen en la ronda ${S.ronda+1}… cuando el organizador lo decida 😏</p><p style="margin-top:12px">Mientras tanto, cobra tus cupones.</p><button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink('Me equivoqué en la última')}`);
+  const p = perfil(S.idx), sig = S.idx + 1 < P.length && rondaDe(S.idx+1) <= S.ronda ? perfil(S.idx+1) : null;
+  // reusa las tarjetas que ya están en pantalla (fotos cargadas): la siguiente sube sin parpadeo
+  const ya = id => [...stage.children].find(c => c.dataset.id === id && !c.dataset.fuera);
+  const top = ya(p.id) || carta(p, true), abajo = sig && (ya(sig.id) || carta(sig));
+  [...stage.children].forEach(c => c !== top && c !== abajo && c.remove());
+  if(!top.isConnected) stage.append(top);
+  if(abajo && abajo.nextElementSibling !== top) stage.insertBefore(abajo, top);
+  top.classList.remove('atras'); top.style.transform = '';
+  if(abajo && !abajo.classList.contains('atras')){ abajo.classList.add('atras'); abajo.style.transform = abajo.style.transition = ''; abajo.querySelector('.scroll').scrollTop = 0; foto(abajo, 0) }
+  else if(abajo) abajo.style.transform = ''
+  if(vuelve){ top.classList.add('vuelve'); vuelve = false }
+  if(!top.dataset.sw){ top.dataset.sw = 1; swipe(top) }
+  if(S.idx === 0 && !S.tuto) tuto();
+}
+
+const foto = (el, i) => { el.dataset.i = i; el.querySelectorAll('.media img').forEach((m,k) => m.classList.toggle('on', k === i)); el.querySelectorAll('.bars i').forEach((b,k) => b.classList.toggle('on', k === i)) };
+
+// foto que no llegó (señal débil): muestra la miniatura en vez del ícono roto y reintenta una vez
+function fallo(m, k){ if(m.dataset.r) return m.src = MINI[k]; m.dataset.r = 1; const s = m.src; m.src = MINI[k]; setTimeout(() => m.src = s.split('?')[0] + '?r', 2000) }
+
+function carta(p, arriba){
+  const el = document.createElement('div'); el.className = 'card'; el.dataset.i = 0; el.dataset.id = p.id;
+  el.innerHTML = `<div class="scroll">
+    <div class="media">
+      ${[0,1,2].map(i => `<img src="${src(p.id,i)}" class="${i ? '' : 'on'}" alt="${i ? '' : p.nombre}" draggable="false" decoding="async"${arriba && !i ? ' fetchpriority="high"' : ''} style="background-image:url(${MINI[p.id + '-' + (i+1)]})" onerror="fallo(this,'${p.id}-${i+1}')">`).join('')}
+      <div class="bars">${[0,1,2].map(i => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      <span class="nav l">‹</span><span class="nav r">›</span>
+      <div class="shade"><h2>${p.nombre} <span>${p.edad}</span></h2><p class="dist">${p.dist || '📍 a menos de 2 metros de ti'}</p>
+        <button class="more">Ver perfil completo<b>⌄</b></button></div>
+    </div>
+    <div class="det">
+      <section><h3>SOBRE MÍ</h3><p>${p.bio}</p></section>
+      <section><h3>INTERESES</h3><div class="chips">${p.intereses.map(i => `<span>${i}</span>`).join('')}</div></section>
+      <section><h3>🚩 RED FLAG</h3><p>${p.red}</p></section>
+      <p class="fin">← nope · desliza la tarjeta · like →</p>
+    </div></div>
+    <b class="stamp like">LIKE</b><b class="stamp nope">NOPE</b>`;
+  return el;
+}
+
+function swipe(el){
+  let id = null, x0, y0, dx = 0, dy = 0, tgt, modo;   // modo: null = aún no se sabe, 'h' = swipe, 'v' = scroll
+  const sc = el.querySelector('.scroll');
+  const umbral = () => Math.max(120, innerWidth*.35);   // antes ~95 px: al deslizar "para ver otra foto" decidían sin querer
+  const stamps = v => { el.querySelector('.like').style.opacity = Math.max(0, v/umbral()); el.querySelector('.nope').style.opacity = Math.max(0, -v/umbral()) };
+  el.addEventListener('pointerdown', e => {
+    if(busy || !e.isPrimary) return;   // nunca queda esperando un pointerup perdido
+    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; tgt = e.target; modo = null; el.style.transition = 'none';
+  });
+  el.addEventListener('pointermove', e => {
+    if(e.pointerId !== id) return;
+    dx = e.clientX - x0; dy = e.clientY - y0;
+    if(!modo){ if(Math.hypot(dx,dy) < 10) return; modo = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'; if(modo === 'h') try{ el.setPointerCapture(id) }catch{} }
+    if(modo !== 'h') return;
+    el.style.transform = `translate(${dx}px,${dy*.15}px) rotate(${dx/16}deg)`; stamps(dx);
+  });
+  const fin = (e, cancel) => {
+    if(e.pointerId !== id) return; id = null;
+    if(el.dataset.fuera) return;
+    el.style.transition = 'transform .25s';
+    if(modo === 'h' && !cancel && Math.abs(dx) > umbral()) return lanzar(el, dx > 0);
+    el.style.transform = ''; stamps(0);
+    if(modo || cancel) return;   // fue swipe corto o scroll, no tap
+    if(tgt.closest('.more')) return sc.scrollTo({top: el.querySelector('.media').offsetHeight - 70, behavior: 'smooth'});
+    if(!tgt.closest('.media')) return;
+    const r = el.getBoundingClientRect(), i = (+el.dataset.i + (e.clientX - r.left < r.width/3 ? 2 : 1)) % 3;
+    foto(el, i);
+  };
+  el.addEventListener('pointerup', e => fin(e, false));
+  el.addEventListener('pointercancel', e => fin(e, true));
+}
+
+function lanzar(el, like){
+  if(busy) return; busy = true;
+  try{ navigator.vibrate && navigator.vibrate(15) }catch{}
+  el.dataset.fuera = 1;
+  el.querySelector(like ? '.like' : '.nope').style.opacity = 1;
+  el.style.transition = 'transform .28s cubic-bezier(.2,.6,.35,1)';
+  el.style.transform = `translate(${like ? 150 : -150}vw,40px) rotate(${like ? 30 : -30}deg)`;
+  if(el.previousElementSibling) el.previousElementSibling.style.transform = 'scale(1)';
+  setTimeout(() => { busy = false; decidir(like) }, 200);
+}
+
+const resultado = (p, r, repetida) => `<h1 class="g">${r.ok ? '¡Correcto! 🎯' : '¡Nooo! 🍻'}</h1><img class="face" src="${src(p.id,0)}" alt="">
+  <p>${p.nombre} es <b>${p.amigo}</b>${p.amigo.endsWith('.') ? '' : '.'} ${repetida ? 'Ya habías respondido.' : r.ok ? '+1 punto.' : 'Dijiste ' + r.v + '. Toma.'}</p>`;
+
+function decidir(like){
+  const p = perfil(S.idx);
+  if(p.id === 'novio') return registrar(p, like,
+    `<h1 class="g">¡ERES TÚ! 💍</h1><img class="reveal" src="${src('novio',3)}" width="900" height="1200" alt=""><p>${like ? 'Le diste like… a ti mismo. Por fin te conoces de verdad.' : 'Te rechazaste a ti mismo. Terapia urgente.'}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
+  if(S.adiv[p.id]) return registrar(p, like, resultado(p, S.adiv[p.id], true));   // volvió con ↶: no se re-adivina
+  ov(`<h1 class="g">${like ? "It's a Match!" : 'La rechazaste 💔'}</h1><img class="face" src="${src(p.id,0)}" alt=""><p><b>${p.nombre}</b> tiene un secreto…</p><h1 class="q">¿Quién es ella?</h1>
+    <div class="grid">${AMIGOS.map(a => `<button data-a="elige" data-v="${a}">${a}</button>`).join('')}</div>
+    <button class="big" data-a="adivina" disabled>Elige un nombre</button>
+    <button class="link" data-a="volver">${UNDO} Me equivoqué de botón</button>`).dataset.like = like ? 1 : '';
+}
+
+function registrar(p, like, cabecera){
+  const cita = like || p.id === 'novio';
+  const c = {amigo: p.amigo, nombre: p.nombre, id: p.id, tipo: cita ? 'Cita' : 'Castigo', like, hecho: false,
+    texto: cita ? p.reto : `${p.amigo} elige tu castigo (máximo 45 segundos).`};
+  S.cupones.push(c); S.idx++; guardar(); hud();
+  ov(`${cabecera}${cupHTML(c)}<p style="margin-top:10px;font-size:14px;color:#a1a1a6">Se cobra cuando ${p.id === 'novio' ? 'el grupo' : p.amigo} quiera ${CONFIG.cuando}.</p><button class="big" data-a="seguir">Seguir deslizando</button>${deshacerLink(`Me equivoqué: volver a ${p.nombre}`)}`);
+}
+
+const puedeDeshacer = () => S.cupones.length && !S.cupones.at(-1).hecho;   // un cupón ya cobrado no se deshace
+function deshacer(){
+  if(busy || !puedeDeshacer()) return;
+  S.cupones.pop(); S.idx--; vuelve = true; guardar(); cerrar(); render();
+}
+
+function cupones(){
+  const pend = pendientes();
+  ov(`<h1 class="g" style="font-size:32px">Tus cupones</h1><p>${pend} pendientes · ${S.cupones.length - pend} cobrados</p>
+    <div class="list">${S.cupones.map((c,i) => [c,i]).sort((a,b) => a[0].hecho - b[0].hecho).map(([c,i]) => `<div class="row"><img src="${src(c.id,0)}" alt=""><div><b>${c.tipo === 'Cita' ? '💘' : '⛓️'} ${c.nombre}</b><br><small>${c.texto}</small></div>
+      <button class="${c.hecho ? 'ok' : ''}" data-a="hecho" data-v="${i}">${c.hecho ? 'Cobrado ✓' : 'Pendiente'}</button></div>`).join('') || '<p>Todavía no tienes cupones. A deslizar.</p>'}</div>
+    <button class="big ghost" data-a="cerrar">Volver</button>`);
+}
+
+function tuto(){
+  if(stage.querySelector('.tuto')) return;
+  const d = document.createElement('div'); d.className = 'tuto'; d.dataset.a = 'tuto';
+  d.innerHTML = `<div class="zs"><div class="z"><i>👆</i>Toca aquí:<br>foto anterior</div><div class="z"><i>👆</i>Toca aquí:<br>siguiente foto</div></div>
+    <div class="pie">⬇️ Haz <b>scroll hacia abajo</b> para leer su perfil<br>↔️ Arrastrar la tarjeta a un lado <b>es decidir</b><button>¡Entendido!</button></div>`;
+  stage.append(d); $('.actions').style.visibility = 'hidden';
+}
+
+function intro(){
+  ov(`<h1 class="g" style="font-size:clamp(38px,8vh,52px);font-size:clamp(38px,8dvh,52px)">${CONFIG.nombreApp}</h1><p>${N} chicas a menos de 2 metros de ti.</p>
+    <ol class="steps">
+      <li><span>❤️</span><div><b>Desliza</b><br>Derecha si te gusta, izquierda si no.</div></li>
+      <li><span>🤔</span><div><b>Adivina quién es</b><br>Si aciertas, sumas 🎯. Si fallas, tomas.</div></li>
+      <li><span>🎟️</span><div><b>Cobra tu cupón</b><br>Match = cita. Rechazo = castigo.</div></li>
+    </ol>
+    <p class="tip">Toca la foto para ver las otras · desliza hacia abajo para ver su perfil<br>¿Te equivocaste? <b>${UNDO}</b> vuelve atrás</p>
+    <button class="big" data-a="empezar">Empezar</button>`);
+}
+
+function final(){
+  const likes = S.cupones.filter(c => c.like).length, cobrados = S.cupones.filter(c => c.hecho).length;
+  ov(`<h1 class="g">Fin de ${CONFIG.nombreApp}</h1>
+    <div class="kpis"><div><b>${puntos()}<small>/${N-1}</small></b><span>Aciertos</span></div><div><b>${likes}<small>/${N}</small></b><span>Likes</span></div><div><b>${cobrados}<small>/${S.cupones.length}</small></b><span>Cupones cobrados</span></div></div>
+    <div class="list">${S.cupones.map(c => { const r = S.adiv[c.id];
+      return `<div class="row"><img src="${src(c.id,0)}" alt=""><div><b><span class="${c.like ? 'si-c' : 'no-c'}">${c.like ? '♥' : '✕'}</span> ${c.nombre}</b> <small>era ${c.amigo}</small><br><small>${r ? (r.ok ? '🎯 acertaste' : '🍻 dijiste ' + r.v) : '💍 el novio'}</small></div><span class="tag ${c.hecho ? 'ok' : ''}">${c.hecho ? '✓ cobrado' : 'pendiente'}</span></div>` }).join('')}</div>
+    <button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink('Me equivoqué en la última')}`);
+}
+
+function panel(){
+  ov(`<h1 style="font-size:28px">Panel del organizador</h1><p>Ronda desbloqueada: <b>${S.ronda}</b> de ${NR} · Perfil ${Math.min(S.idx+1, N)} de ${N}${PRUEBA ? ' · MODO PRUEBA' : ''}</p>
+    ${S.ronda < NR ? `<button class="big" data-a="ronda">Desbloquear ronda ${S.ronda+1}</button>` : ''}
+    <button class="big ghost" data-a="deshacer" ${puedeDeshacer() ? '' : 'disabled'}>${UNDO} Deshacer última decisión</button>
+    <button class="big ghost" data-a="reset">Reiniciar todo</button>
+    <button class="big ghost" data-a="cerrar">Cerrar</button>`);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if(a === 'elige'){   // primer toque solo selecciona; la respuesta se confirma con el botón de abajo
+    const o = b.closest('.ov'), ok = o.querySelector('[data-a=adivina]');
+    o.querySelectorAll('[data-a=elige]').forEach(x => x.classList.toggle('sel', x === b));
+    ok.disabled = false; ok.dataset.v = v; ok.textContent = `Es ${v} →`; return;
+  }
+  if(a === 'adivina'){
+    const p = perfil(S.idx), like = !!b.closest('.ov').dataset.like;
+    S.adiv[p.id] = {v, ok: v === p.amigo};
+    return registrar(p, like, resultado(p, S.adiv[p.id], false));
+  }
+  if(a === 'volver'){ vuelve = true; cerrar(); return render() }
+  if(a === 'deshacer') return deshacer();
+  if(a === 'seguir' || a === 'cerrar') { cerrar(); return render() }
+  if(a === 'cupones') return cupones();
+  if(a === 'hecho'){ S.cupones[v].hecho = !S.cupones[v].hecho; guardar(); hud(); return cupones() }
+  if(a === 'empezar'){ S.empezo = true; guardar(); cerrar(); return render() }
+  if(a === 'tuto'){ S.tuto = true; guardar(); b.remove(); $('.actions').style.visibility = ''; return }
+  if(a === 'ronda'){ S.ronda++; guardar(); cerrar(); return render() }
+  if(a === 'reset'){ if(b.dataset.ok){ S = nuevo(); guardar(); cerrar(); stage.replaceChildren(); return render() } b.dataset.ok = 1; b.textContent = '¿Seguro? Toca de nuevo para borrar todo' }
+});
+$('#cups').onclick = cupones;
+$('#atras').onclick = () => { if(S.empezo) deshacer() };
+$('#no').onclick = () => { const c = stage.querySelector('.card:not(.atras):not([data-fuera])'); if(c && !busy && S.empezo && !stage.querySelector('.tuto')) lanzar(c, false) };
+$('#si').onclick = () => { const c = stage.querySelector('.card:not(.atras):not([data-fuera])'); if(c && !busy && S.empezo && !stage.querySelector('.tuto')) lanzar(c, true) };
+// panel oculto: mantener apretado el logo 3 s
+let t; const logo = $('#logo');
+logo.addEventListener('pointerdown', () => { t = setTimeout(panel, 3000) });
+['pointerup','pointerleave','pointercancel'].forEach(ev => logo.addEventListener(ev, () => clearTimeout(t)));
+logo.addEventListener('contextmenu', e => e.preventDefault());
+document.title = logo.textContent = CONFIG.nombreApp;
+ERROR ? ov(`<h1>Revisa config.js</h1><p>${ERROR}</p>`) : render();
+</script>
+</body>
+</html>
