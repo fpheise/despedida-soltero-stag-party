@@ -1,5 +1,7 @@
 # Chinder: el Tinder falso para despedidas de soltero (y de soltera)
 
+**Español** · [English](README.en.md)
+
 **Conviertes a todos los amigos del novio en mujeres** (o, en una despedida de soltera, a todas las amigas de la novia en hombres) con IA, y armas una app tipo Tinder para que el protagonista juegue en su celular: like o no like, adivinar quién es cada perfil y cobrar cupones durante el fin de semana. El último perfil es él mismo.
 
 ![Pantallas: intro, perfil con fotos, perfil completo y "¿Quién es ella?"](docs/plantilla-1.png)
@@ -25,6 +27,8 @@ flowchart TD
 
 Funciona en iPhone y Android, es una sola página web sin instalar nada y queda guardada en el celular del protagonista. La usamos de verdad en una despedida, probada en Android y en iPhone, y salió increíble.
 
+**¿En inglés?** En `app/config.js` pon `idioma: 'en'`. Hay un ejemplo completo en `app/config.en.js`.
+
 **¿Despedida de soltera?** En `app/config.js` pon `fiesta: 'soltera'` y la app habla de "chicos" y "¿quién es él?". En los prompts de cada `ficha.md`, cambia "hermana gemela / mujer" por "hermano gemelo / hombre" y "feminizar" por "masculinizar" (barba, mandíbula más marcada, pelo corto).
 
 > **Antes de empezar:** pide permiso a tus amigos para usar sus fotos y nunca subas sus fotos reales a un repositorio público. Este repo ya ignora `amigos/*/fuentes/` en Git.
@@ -43,7 +47,8 @@ amigos/
     tinder/             las 3 fotos finales del perfil: 1_cita, 2_hobby, 3_instagram
   novio/                lo mismo + tinder/4_revelacion.png (la foto final)
 app/
-  config.js             ← EL ÚNICO ARCHIVO QUE EDITAS: nombres, bios, retos, rondas
+  config.js             ← EL ÚNICO ARCHIVO QUE EDITAS: idioma, nombres, bios, retos, rondas
+  config.en.js          el mismo ejemplo en inglés
   index.html            la app (no hace falta tocarla)
   exportar_fotos.py     pasa las fotos de amigos/*/tinder a la app, livianas para el celular
   fotos/, mini.js       generados por exportar_fotos.py
@@ -59,7 +64,7 @@ La plantilla funciona apenas la descargas: trae 7 amigas de ejemplo y un novio c
 
 ### 0. Descarga y prueba la plantilla (5 min)
 ```bash
-git clone https://github.com/fpheise/chinder.git mi-despedida && cd mi-despedida
+git clone https://github.com/fpheise/despedida-soltero-stag-party.git mi-despedida && cd mi-despedida
 cd app && python3 -m http.server 8000
 ```
 Abre http://localhost:8000/?prueba=1 en el navegador. Con `?prueba=1` está todo desbloqueado y no se guarda nada.

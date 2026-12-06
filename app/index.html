@@ -128,14 +128,46 @@ header{height:50px;display:flex;align-items:center;justify-content:space-between
 <script>
 const P = CONFIG.perfiles, R = CONFIG.rondas, NR = R.length, N = P.length;
 const MINI = window.MINI || {};   // miniaturas borrosas, las genera exportar_fotos.py
-// despedida de soltero: amigos → chicas; de soltera: amigas → chicos
-const G = CONFIG.fiesta === 'soltera' ? {chicas:'chicos', ella:'él', la:'Lo', mismo:'misma'} : {chicas:'chicas', ella:'ella', la:'La', mismo:'mismo'};
+// textos de la app en español e inglés (CONFIG.idioma). Despedida de soltero: amigos → chicas; de soltera: amigas → chicos
+const EN = CONFIG.idioma === 'en', F = CONFIG.fiesta === 'soltera';
+const T = EN ? (g => ({lang:'en', ...g,
+  errNovio:'Missing the profile with id "novio".', errId:'Two profiles have the same id.', errRondas:(r,n) => `The rounds (${r}) must add up to ${n}, the number of profiles.`, revisa:'Check config.js',
+  aciertos:'Correct guesses', pendTit:'Coupons to redeem', prog:'Progress', deshacerUlt:'Undo the last decision', rechazar:'Nope', porCobrar:'to redeem',
+  finRonda:r => `End of round ${r}`, pausa:(i,n,r) => `You've seen ${i} of ${n} ${g.chicas}. The rest show up in round ${r}… whenever the organizer decides 😏`, mientras:'Meanwhile, go redeem your coupons.', verCupones:'🎟️ See coupons', equivUlt:'Oops, undo the last one',
+  dist:'📍 less than 6 feet away', verPerfil:'See full profile', sobre:'ABOUT ME', intereses:'INTERESTS', pie:'← nope · swipe the card · like →',
+  correcto:'Correct! 🎯', nooo:'Nooo! 🍻', es:(n,a) => `${n} is <b>${a}</b>`, yaResp:'You already answered.', punto:'+1 point.', dijiste:v => `You said ${v}. Drink.`,
+  eresTu:"IT'S YOU! 💍", likeTi:'You liked… yourself. Finally, true self-love.', rechTi:'You rejected yourself. Therapy, now.', rechazaste:`You rejected ${g.la} 💔`, secreto:'has a secret…', quien:`Who is ${g.ella}?`, elige:'Pick a name', equivBoton:'Oops, wrong button', esX:v => `It's ${v} →`,
+  castigo:a => `${a} picks your punishment (45 seconds max).`, cobra:(q,c) => `Redeem it whenever ${q} wants, ${c}.`, grupo:'the group', seguir:'Keep swiping', volverA:n => `Oops: back to ${n}`,
+  cupCita:'💘 DATE COUPON', cupCastigo:'⛓️ PUNISHMENT COUPON',
+  tusCupones:'Your coupons', resumen:(p,c) => `${p} pending · ${c} redeemed`, cobrado:'Redeemed ✓', pendiente:'Pending', sinCupones:'No coupons yet. Start swiping.', volver:'Back',
+  tutoAnt:'Tap here:<br>previous photo', tutoSig:'Tap here:<br>next photo', tutoPie:'⬇️ <b>Scroll down</b> to read the profile<br>↔️ Dragging the card sideways <b>means deciding</b>', entendido:'Got it!',
+  cerca:n => `${n} ${g.chicas} less than 6 feet away.`, pasos:[['Swipe','Right if you like, left if you don\'t.'],['Guess who','Get it right, score 🎯. Get it wrong, drink.'],['Redeem your coupon','Match = date. Nope = punishment.']],
+  tip:'Tap the photo to see the others · scroll down to see the profile<br>Made a mistake?', vuelveAtras:'goes back', empezar:'Start',
+  finDe:n => 'Game over', cobrados:'Coupons redeemed', era:'was', acertaste:'🎯 you got it', dijisteF:v => `🍻 you said ${v}`, cobradoTag:'✓ redeemed', pendTag:'pending',
+  panel:'Organizer panel', estado:(r,nr,p,n) => `Unlocked round: <b>${r}</b> of ${nr} · Profile ${p} of ${n}`, prueba:' · TEST MODE', desbloquear:r => `Unlock round ${r}`, deshacerBtn:'Undo last decision', reiniciar:'Reset everything', cerrar:'Close', seguro:'Sure? Tap again to erase everything'
+}))(F ? {chicas:'guys', ella:'he', la:'him', novio:'the bride'} : {chicas:'girls', ella:'she', la:'her', novio:'the groom'})
+: (g => ({lang:'es', ...g,
+  errNovio:'Falta el perfil con id "novio".', errId:'Hay dos perfiles con el mismo id.', errRondas:(r,n) => `Las rondas (${r}) tienen que sumar ${n}, la cantidad de perfiles.`, revisa:'Revisa config.js',
+  aciertos:'Aciertos', pendTit:'Cupones pendientes', prog:'Progreso', deshacerUlt:'Deshacer la última decisión', rechazar:'Rechazar', porCobrar:'por cobrar',
+  finRonda:r => `Fin de la ronda ${r}`, pausa:(i,n,r) => `Ya viste a ${i} de ${n} ${g.chicas}. ${g.demas} aparecen en la ronda ${r}… cuando el organizador lo decida 😏`, mientras:'Mientras tanto, cobra tus cupones.', verCupones:'🎟️ Ver cupones', equivUlt:'Me equivoqué en la última',
+  dist:'📍 a menos de 2 metros de ti', verPerfil:'Ver perfil completo', sobre:'SOBRE MÍ', intereses:'INTERESES', pie:'← nope · desliza la tarjeta · like →',
+  correcto:'¡Correcto! 🎯', nooo:'¡Nooo! 🍻', es:(n,a) => `${n} es <b>${a}</b>`, yaResp:'Ya habías respondido.', punto:'+1 punto.', dijiste:v => `Dijiste ${v}. Toma.`,
+  eresTu:'¡ERES TÚ! 💍', likeTi:`Le diste like… a ti ${g.mismo}. Por fin te conoces de verdad.`, rechTi:`Te rechazaste a ti ${g.mismo}. Terapia urgente.`, rechazaste:`${g.La} rechazaste 💔`, secreto:'tiene un secreto…', quien:`¿Quién es ${g.ella}?`, elige:'Elige un nombre', equivBoton:'Me equivoqué de botón', esX:v => `Es ${v} →`,
+  castigo:a => `${a} elige tu castigo (máximo 45 segundos).`, cobra:(q,c) => `Se cobra cuando ${q} quiera ${c}.`, grupo:'el grupo', seguir:'Seguir deslizando', volverA:n => `Me equivoqué: volver a ${n}`,
+  cupCita:'💘 CUPÓN DE CITA', cupCastigo:'⛓️ CUPÓN DE CASTIGO',
+  tusCupones:'Tus cupones', resumen:(p,c) => `${p} pendientes · ${c} cobrados`, cobrado:'Cobrado ✓', pendiente:'Pendiente', sinCupones:'Todavía no tienes cupones. A deslizar.', volver:'Volver',
+  tutoAnt:'Toca aquí:<br>foto anterior', tutoSig:'Toca aquí:<br>siguiente foto', tutoPie:'⬇️ Haz <b>scroll hacia abajo</b> para leer su perfil<br>↔️ Arrastrar la tarjeta a un lado <b>es decidir</b>', entendido:'¡Entendido!',
+  cerca:n => `${n} ${g.chicas} a menos de 2 metros de ti.`, pasos:[['Desliza','Derecha si te gusta, izquierda si no.'],['Adivina quién es','Si aciertas, sumas 🎯. Si fallas, tomas.'],['Cobra tu cupón','Match = cita. Rechazo = castigo.']],
+  tip:'Toca la foto para ver las otras · desliza hacia abajo para ver su perfil<br>¿Te equivocaste?', vuelveAtras:'vuelve atrás', empezar:'Empezar',
+  finDe:n => `Fin de ${n}`, cobrados:'Cupones cobrados', era:'era', acertaste:'🎯 acertaste', dijisteF:v => `🍻 dijiste ${v}`, cobradoTag:'✓ cobrado', pendTag:'pendiente',
+  panel:'Panel del organizador', estado:(r,nr,p,n) => `Ronda desbloqueada: <b>${r}</b> de ${nr} · Perfil ${p} de ${n}`, prueba:' · MODO PRUEBA', desbloquear:r => `Desbloquear ronda ${r}`, deshacerBtn:'Deshacer última decisión', reiniciar:'Reiniciar todo', cerrar:'Cerrar', seguro:'¿Seguro? Toca de nuevo para borrar todo'
+}))(F ? {chicas:'chicos', ella:'él', La:'Lo', mismo:'misma', demas:'Los demás', novio:'la novia'} : {chicas:'chicas', ella:'ella', La:'La', mismo:'mismo', demas:'Las demás', novio:'el novio'});
 // los nombres para adivinar salen de los perfiles (incluye al novio para despistar)
-const AMIGOS = P.map(p => p.amigo).sort((x, y) => x.localeCompare(y, 'es'));
+const AMIGOS = P.map(p => p.amigo).sort((x, y) => x.localeCompare(y, T.lang));
 // revisión de config.js: si algo no cuadra, se avisa en pantalla en vez de fallar en silencio
-const ERROR = !P.some(p => p.id === 'novio') ? 'Falta el perfil con id "novio".'
-  : new Set(P.map(p => p.id)).size !== N ? 'Hay dos perfiles con el mismo id.'
-  : R.reduce((s, r) => s + r, 0) !== N ? `Las rondas (${R.join(' + ')}) tienen que sumar ${N}, la cantidad de perfiles.` : '';
+const ERROR = !P.some(p => p.id === 'novio') ? T.errNovio
+  : new Set(P.map(p => p.id)).size !== N ? T.errId
+  : R.reduce((s, r) => s + r, 0) !== N ? T.errRondas(R.join(' + '), N) : '';
 const src = (id,i) => `fotos/${id}-${i+1}.webp`;
 const PRUEBA = new URLSearchParams(location.search).has('prueba');
 const KEY = 'chinder-v3';
@@ -169,13 +201,13 @@ function ov(html, cls=''){ cerrar(); const d = document.createElement('div'); d.
 function cerrar(){ document.querySelectorAll('.ov').forEach(o => o.remove()) }
 const pendientes = () => S.cupones.filter(c => !c.hecho).length;
 const puntos = () => Object.values(S.adiv).filter(r => r.ok).length;
-const cupHTML = c => `<div class="cup"><b>${c.tipo === 'Cita' ? '💘 CUPÓN DE CITA' : '⛓️ CUPÓN DE CASTIGO'} · ${c.amigo.toUpperCase()}</b>${c.texto}</div>`;
+const cupHTML = c => `<div class="cup"><b>${c.tipo === 'Cita' ? T.cupCita : T.cupCastigo} · ${c.amigo.toUpperCase()}</b>${c.texto}</div>`;
 const UNDO = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 const deshacerLink = txt => puedeDeshacer() ? `<button class="link" data-a="deshacer">${UNDO} ${txt}</button>` : '';
 
 function hud(){
   $('#score').textContent = '🎯 ' + puntos();
-  $('#cups').textContent = '🎟️ ' + pendientes() + ' por cobrar';
+  $('#cups').textContent = '🎟️ ' + pendientes() + ' ' + T.porCobrar;
   $('#atras').disabled = !puedeDeshacer();
   $('#prog').innerHTML = S.orden.map((id,i) => { const c = S.cupones[i];
     return `<i class="${c ? (c.like ? 'si' : 'no') : rondaDe(i) > S.ronda ? 'lock' : i === S.idx ? 'cur' : ''}${i < N-1 && rondaDe(i) !== rondaDe(i+1) ? ' corte' : ''}"></i>` }).join('');
@@ -188,7 +220,7 @@ function render(){
   if(!S.empezo || fin || pausa) stage.replaceChildren();
   if(!S.empezo) return intro();
   if(fin) return final();
-  if(pausa) return ov(`<h1 class="g">Fin de la ronda ${S.ronda}</h1><p>Ya viste a ${S.idx} de ${P.length} ${G.chicas}. Las demás aparecen en la ronda ${S.ronda+1}… cuando el organizador lo decida 😏</p><p style="margin-top:12px">Mientras tanto, cobra tus cupones.</p><button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink('Me equivoqué en la última')}`);
+  if(pausa) return ov(`<h1 class="g">${T.finRonda(S.ronda)}</h1><p>${T.pausa(S.idx, P.length, S.ronda+1)}</p><p style="margin-top:12px">${T.mientras}</p><button class="big" data-a="cupones">${T.verCupones}</button>${deshacerLink(T.equivUlt)}`);
   const p = perfil(S.idx), sig = S.idx + 1 < P.length && rondaDe(S.idx+1) <= S.ronda ? perfil(S.idx+1) : null;
   // reusa las tarjetas que ya están en pantalla (fotos cargadas): la siguiente sube sin parpadeo
   const ya = id => [...stage.children].find(c => c.dataset.id === id && !c.dataset.fuera);
@@ -216,14 +248,14 @@ function carta(p, arriba){
       ${[0,1,2].map(i => `<img src="${src(p.id,i)}" class="${i ? '' : 'on'}" alt="${i ? '' : p.nombre}" draggable="false" decoding="async"${arriba && !i ? ' fetchpriority="high"' : ''} style="background-image:url(${MINI[p.id + '-' + (i+1)]})" onerror="fallo(this,'${p.id}-${i+1}')">`).join('')}
       <div class="bars">${[0,1,2].map(i => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
       <span class="nav l">‹</span><span class="nav r">›</span>
-      <div class="shade"><h2>${p.nombre} <span>${p.edad}</span></h2><p class="dist">${p.dist || '📍 a menos de 2 metros de ti'}</p>
-        <button class="more">Ver perfil completo<b>⌄</b></button></div>
+      <div class="shade"><h2>${p.nombre} <span>${p.edad}</span></h2><p class="dist">${p.dist || T.dist}</p>
+        <button class="more">${T.verPerfil}<b>⌄</b></button></div>
     </div>
     <div class="det">
-      <section><h3>SOBRE MÍ</h3><p>${p.bio}</p></section>
-      <section><h3>INTERESES</h3><div class="chips">${p.intereses.map(i => `<span>${i}</span>`).join('')}</div></section>
+      <section><h3>${T.sobre}</h3><p>${p.bio}</p></section>
+      <section><h3>${T.intereses}</h3><div class="chips">${p.intereses.map(i => `<span>${i}</span>`).join('')}</div></section>
       <section><h3>🚩 RED FLAG</h3><p>${p.red}</p></section>
-      <p class="fin">← nope · desliza la tarjeta · like →</p>
+      <p class="fin">${T.pie}</p>
     </div></div>
     <b class="stamp like">LIKE</b><b class="stamp nope">NOPE</b>`;
   return el;
@@ -272,26 +304,26 @@ function lanzar(el, like){
   setTimeout(() => { busy = false; decidir(like) }, 200);
 }
 
-const resultado = (p, r, repetida) => `<h1 class="g">${r.ok ? '¡Correcto! 🎯' : '¡Nooo! 🍻'}</h1><img class="face" src="${src(p.id,0)}" alt="">
-  <p>${p.nombre} es <b>${p.amigo}</b>${p.amigo.endsWith('.') ? '' : '.'} ${repetida ? 'Ya habías respondido.' : r.ok ? '+1 punto.' : 'Dijiste ' + r.v + '. Toma.'}</p>`;
+const resultado = (p, r, repetida) => `<h1 class="g">${r.ok ? T.correcto : T.nooo}</h1><img class="face" src="${src(p.id,0)}" alt="">
+  <p>${T.es(p.nombre, p.amigo)}${p.amigo.endsWith('.') ? '' : '.'} ${repetida ? T.yaResp : r.ok ? T.punto : T.dijiste(r.v)}</p>`;
 
 function decidir(like){
   const p = perfil(S.idx);
   if(p.id === 'novio') return registrar(p, like,
-    `<h1 class="g">¡ERES TÚ! 💍</h1><img class="reveal" src="${src('novio',3)}" width="900" height="1200" alt=""><p>${like ? `Le diste like… a ti ${G.mismo}. Por fin te conoces de verdad.` : `Te rechazaste a ti ${G.mismo}. Terapia urgente.`}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
+    `<h1 class="g">${T.eresTu}</h1><img class="reveal" src="${src('novio',3)}" width="900" height="1200" alt=""><p>${like ? T.likeTi : T.rechTi}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
   if(S.adiv[p.id]) return registrar(p, like, resultado(p, S.adiv[p.id], true));   // volvió con ↶: no se re-adivina
-  ov(`<h1 class="g">${like ? "It's a Match!" : `${G.la} rechazaste 💔`}</h1><img class="face" src="${src(p.id,0)}" alt=""><p><b>${p.nombre}</b> tiene un secreto…</p><h1 class="q">¿Quién es ${G.ella}?</h1>
+  ov(`<h1 class="g">${like ? "It's a Match!" : T.rechazaste}</h1><img class="face" src="${src(p.id,0)}" alt=""><p><b>${p.nombre}</b> ${T.secreto}</p><h1 class="q">${T.quien}</h1>
     <div class="grid">${AMIGOS.map(a => `<button data-a="elige" data-v="${a}">${a}</button>`).join('')}</div>
-    <button class="big" data-a="adivina" disabled>Elige un nombre</button>
-    <button class="link" data-a="volver">${UNDO} Me equivoqué de botón</button>`).dataset.like = like ? 1 : '';
+    <button class="big" data-a="adivina" disabled>${T.elige}</button>
+    <button class="link" data-a="volver">${UNDO} ${T.equivBoton}</button>`).dataset.like = like ? 1 : '';
 }
 
 function registrar(p, like, cabecera){
   const cita = like || p.id === 'novio';
   const c = {amigo: p.amigo, nombre: p.nombre, id: p.id, tipo: cita ? 'Cita' : 'Castigo', like, hecho: false,
-    texto: cita ? p.reto : `${p.amigo} elige tu castigo (máximo 45 segundos).`};
+    texto: cita ? p.reto : T.castigo(p.amigo)};
   S.cupones.push(c); S.idx++; guardar(); hud();
-  ov(`${cabecera}${cupHTML(c)}<p style="margin-top:10px;font-size:14px;color:#a1a1a6">Se cobra cuando ${p.id === 'novio' ? 'el grupo' : p.amigo} quiera ${CONFIG.cuando}.</p><button class="big" data-a="seguir">Seguir deslizando</button>${deshacerLink(`Me equivoqué: volver a ${p.nombre}`)}`);
+  ov(`${cabecera}${cupHTML(c)}<p style="margin-top:10px;font-size:14px;color:#a1a1a6">${T.cobra(p.id === 'novio' ? T.grupo : p.amigo, CONFIG.cuando)}</p><button class="big" data-a="seguir">${T.seguir}</button>${deshacerLink(T.volverA(p.nombre))}`);
 }
 
 const puedeDeshacer = () => S.cupones.length && !S.cupones.at(-1).hecho;   // un cupón ya cobrado no se deshace
@@ -302,46 +334,42 @@ function deshacer(){
 
 function cupones(){
   const pend = pendientes();
-  ov(`<h1 class="g" style="font-size:32px">Tus cupones</h1><p>${pend} pendientes · ${S.cupones.length - pend} cobrados</p>
+  ov(`<h1 class="g" style="font-size:32px">${T.tusCupones}</h1><p>${T.resumen(pend, S.cupones.length - pend)}</p>
     <div class="list">${S.cupones.map((c,i) => [c,i]).sort((a,b) => a[0].hecho - b[0].hecho).map(([c,i]) => `<div class="row"><img src="${src(c.id,0)}" alt=""><div><b>${c.tipo === 'Cita' ? '💘' : '⛓️'} ${c.nombre}</b><br><small>${c.texto}</small></div>
-      <button class="${c.hecho ? 'ok' : ''}" data-a="hecho" data-v="${i}">${c.hecho ? 'Cobrado ✓' : 'Pendiente'}</button></div>`).join('') || '<p>Todavía no tienes cupones. A deslizar.</p>'}</div>
-    <button class="big ghost" data-a="cerrar">Volver</button>`);
+      <button class="${c.hecho ? 'ok' : ''}" data-a="hecho" data-v="${i}">${c.hecho ? T.cobrado : T.pendiente}</button></div>`).join('') || `<p>${T.sinCupones}</p>`}</div>
+    <button class="big ghost" data-a="cerrar">${T.volver}</button>`);
 }
 
 function tuto(){
   if(stage.querySelector('.tuto')) return;
   const d = document.createElement('div'); d.className = 'tuto'; d.dataset.a = 'tuto';
-  d.innerHTML = `<div class="zs"><div class="z"><i>👆</i>Toca aquí:<br>foto anterior</div><div class="z"><i>👆</i>Toca aquí:<br>siguiente foto</div></div>
-    <div class="pie">⬇️ Haz <b>scroll hacia abajo</b> para leer su perfil<br>↔️ Arrastrar la tarjeta a un lado <b>es decidir</b><button>¡Entendido!</button></div>`;
+  d.innerHTML = `<div class="zs"><div class="z"><i>👆</i>${T.tutoAnt}</div><div class="z"><i>👆</i>${T.tutoSig}</div></div>
+    <div class="pie">${T.tutoPie}<button>${T.entendido}</button></div>`;
   stage.append(d); $('.actions').style.visibility = 'hidden';
 }
 
 function intro(){
-  ov(`<h1 class="g" style="font-size:clamp(38px,8vh,52px);font-size:clamp(38px,8dvh,52px)">${CONFIG.nombreApp}</h1><p>${N} ${G.chicas} a menos de 2 metros de ti.</p>
-    <ol class="steps">
-      <li><span>❤️</span><div><b>Desliza</b><br>Derecha si te gusta, izquierda si no.</div></li>
-      <li><span>🤔</span><div><b>Adivina quién es</b><br>Si aciertas, sumas 🎯. Si fallas, tomas.</div></li>
-      <li><span>🎟️</span><div><b>Cobra tu cupón</b><br>Match = cita. Rechazo = castigo.</div></li>
-    </ol>
-    <p class="tip">Toca la foto para ver las otras · desliza hacia abajo para ver su perfil<br>¿Te equivocaste? <b>${UNDO}</b> vuelve atrás</p>
-    <button class="big" data-a="empezar">Empezar</button>`);
+  ov(`<h1 class="g" style="font-size:clamp(38px,8vh,52px);font-size:clamp(38px,8dvh,52px)">${CONFIG.nombreApp}</h1><p>${T.cerca(N)}</p>
+    <ol class="steps">${['❤️','🤔','🎟️'].map((e,i) => `<li><span>${e}</span><div><b>${T.pasos[i][0]}</b><br>${T.pasos[i][1]}</div></li>`).join('')}</ol>
+    <p class="tip">${T.tip} <b>${UNDO}</b> ${T.vuelveAtras}</p>
+    <button class="big" data-a="empezar">${T.empezar}</button>`);
 }
 
 function final(){
   const likes = S.cupones.filter(c => c.like).length, cobrados = S.cupones.filter(c => c.hecho).length;
-  ov(`<h1 class="g">Fin de ${CONFIG.nombreApp}</h1>
-    <div class="kpis"><div><b>${puntos()}<small>/${N-1}</small></b><span>Aciertos</span></div><div><b>${likes}<small>/${N}</small></b><span>Likes</span></div><div><b>${cobrados}<small>/${S.cupones.length}</small></b><span>Cupones cobrados</span></div></div>
+  ov(`<h1 class="g">${T.finDe(CONFIG.nombreApp)}</h1>
+    <div class="kpis"><div><b>${puntos()}<small>/${N-1}</small></b><span>${T.aciertos}</span></div><div><b>${likes}<small>/${N}</small></b><span>Likes</span></div><div><b>${cobrados}<small>/${S.cupones.length}</small></b><span>${T.cobrados}</span></div></div>
     <div class="list">${S.cupones.map(c => { const r = S.adiv[c.id];
-      return `<div class="row"><img src="${src(c.id,0)}" alt=""><div><b><span class="${c.like ? 'si-c' : 'no-c'}">${c.like ? '♥' : '✕'}</span> ${c.nombre}</b> <small>era ${c.amigo}</small><br><small>${r ? (r.ok ? '🎯 acertaste' : '🍻 dijiste ' + r.v) : '💍 el novio'}</small></div><span class="tag ${c.hecho ? 'ok' : ''}">${c.hecho ? '✓ cobrado' : 'pendiente'}</span></div>` }).join('')}</div>
-    <button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink('Me equivoqué en la última')}`);
+      return `<div class="row"><img src="${src(c.id,0)}" alt=""><div><b><span class="${c.like ? 'si-c' : 'no-c'}">${c.like ? '♥' : '✕'}</span> ${c.nombre}</b> <small>${T.era} ${c.amigo}</small><br><small>${r ? (r.ok ? T.acertaste : T.dijisteF(r.v)) : '💍 ' + T.novio}</small></div><span class="tag ${c.hecho ? 'ok' : ''}">${c.hecho ? T.cobradoTag : T.pendTag}</span></div>` }).join('')}</div>
+    <button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink(T.equivUlt)}`);
 }
 
 function panel(){
-  ov(`<h1 style="font-size:28px">Panel del organizador</h1><p>Ronda desbloqueada: <b>${S.ronda}</b> de ${NR} · Perfil ${Math.min(S.idx+1, N)} de ${N}${PRUEBA ? ' · MODO PRUEBA' : ''}</p>
-    ${S.ronda < NR ? `<button class="big" data-a="ronda">Desbloquear ronda ${S.ronda+1}</button>` : ''}
-    <button class="big ghost" data-a="deshacer" ${puedeDeshacer() ? '' : 'disabled'}>${UNDO} Deshacer última decisión</button>
-    <button class="big ghost" data-a="reset">Reiniciar todo</button>
-    <button class="big ghost" data-a="cerrar">Cerrar</button>`);
+  ov(`<h1 style="font-size:28px">${T.panel}</h1><p>${T.estado(S.ronda, NR, Math.min(S.idx+1, N), N)}${PRUEBA ? T.prueba : ''}</p>
+    ${S.ronda < NR ? `<button class="big" data-a="ronda">${T.desbloquear(S.ronda+1)}</button>` : ''}
+    <button class="big ghost" data-a="deshacer" ${puedeDeshacer() ? '' : 'disabled'}>${UNDO} ${T.deshacerBtn}</button>
+    <button class="big ghost" data-a="reset">${T.reiniciar}</button>
+    <button class="big ghost" data-a="cerrar">${T.cerrar}</button>`);
 }
 
 document.addEventListener('click', e => {
@@ -350,7 +378,7 @@ document.addEventListener('click', e => {
   if(a === 'elige'){   // primer toque solo selecciona; la respuesta se confirma con el botón de abajo
     const o = b.closest('.ov'), ok = o.querySelector('[data-a=adivina]');
     o.querySelectorAll('[data-a=elige]').forEach(x => x.classList.toggle('sel', x === b));
-    ok.disabled = false; ok.dataset.v = v; ok.textContent = `Es ${v} →`; return;
+    ok.disabled = false; ok.dataset.v = v; ok.textContent = T.esX(v); return;
   }
   if(a === 'adivina'){
     const p = perfil(S.idx), like = !!b.closest('.ov').dataset.like;
@@ -365,7 +393,7 @@ document.addEventListener('click', e => {
   if(a === 'empezar'){ S.empezo = true; guardar(); cerrar(); return render() }
   if(a === 'tuto'){ S.tuto = true; guardar(); b.remove(); $('.actions').style.visibility = ''; return }
   if(a === 'ronda'){ S.ronda++; guardar(); cerrar(); return render() }
-  if(a === 'reset'){ if(b.dataset.ok){ S = nuevo(); guardar(); cerrar(); stage.replaceChildren(); return render() } b.dataset.ok = 1; b.textContent = '¿Seguro? Toca de nuevo para borrar todo' }
+  if(a === 'reset'){ if(b.dataset.ok){ S = nuevo(); guardar(); cerrar(); stage.replaceChildren(); return render() } b.dataset.ok = 1; b.textContent = T.seguro }
 });
 $('#cups').onclick = cupones;
 $('#atras').onclick = () => { if(S.empezo) deshacer() };
@@ -377,7 +405,9 @@ logo.addEventListener('pointerdown', () => { t = setTimeout(panel, 3000) });
 ['pointerup','pointerleave','pointercancel'].forEach(ev => logo.addEventListener(ev, () => clearTimeout(t)));
 logo.addEventListener('contextmenu', e => e.preventDefault());
 document.title = logo.textContent = CONFIG.nombreApp;
-ERROR ? ov(`<h1>Revisa config.js</h1><p>${ERROR}</p>`) : render();
+document.documentElement.lang = T.lang;
+$('#score').title = T.aciertos; $('#cups').title = T.pendTit; $('#prog').ariaLabel = T.prog; $('#atras').ariaLabel = T.deshacerUlt; $('#no').ariaLabel = T.rechazar;
+ERROR ? ov(`<h1>${T.revisa}</h1><p>${ERROR}</p>`) : render();
 </script>
 </body>
 </html>

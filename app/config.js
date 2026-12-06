@@ -3,6 +3,9 @@
 //  Ojo con las comillas: si un texto lleva un apóstrofo, escríbelo como \'  (ej: 'pa\' la casa').
 // ════════════════════════════════════════════════════════════════════
 const CONFIG = {
+  // Idioma de la app: 'es' (español) o 'en' (inglés). Para inglés hay un ejemplo completo en config.en.js.
+  idioma: 'es',
+
   // 'soltero': los amigos del novio aparecen como chicas.  'soltera': las amigas de la novia aparecen como chicos.
   // (En una despedida de soltera, la carpeta y el id de la protagonista igual se llaman 'novio'.)
   fiesta: 'soltero',
