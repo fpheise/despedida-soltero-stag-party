@@ -1,14 +1,31 @@
-# Chinder: el Tinder falso para la despedida de soltero
+# Chinder: el Tinder falso para despedidas de soltero (y de soltera)
 
-Una app web para jugar en el celular del novio. Le aparecen perfiles de "chicas" en una app tipo Tinder, y cada una es en realidad **la versión femenina de uno de sus amigos**, generada con IA. El último perfil es él mismo.
+**Conviertes a todos los amigos del novio en mujeres** (o, en una despedida de soltera, a todas las amigas de la novia en hombres) con IA, y armas una app tipo Tinder para que el protagonista juegue en su celular: like o no like, adivinar quién es cada perfil y cobrar cupones durante el fin de semana. El último perfil es él mismo.
+
+![Pantallas: intro, perfil con fotos, perfil completo y "¿Quién es ella?"](docs/plantilla-1.png)
+![Pantallas: tutorial, cupón de cita, revelación final "¡ERES TÚ!" y resumen con aciertos](docs/plantilla-2.png)
+<sub>Capturas de la plantilla con fotos de relleno. En la despedida real, cada tarjeta muestra la versión femenina de un amigo, generada con IA.</sub>
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  A["📸 3-4 fotos<br/>de cada amigo"] --> B["🤖 IA: retrato maestro<br/>(su 'hermana gemela')"]
+  B --> C["🖼️ 3 fotos de perfil<br/>cita · hobby · su Instagram"]
+  C --> D["📱 Chinder en el<br/>celular del novio"]
+  D --> E["❤️ / ✕ desliza"] --> F["🤔 adivina<br/>quién es"] --> G["🎟️ cupón de cita<br/>o castigo"]
+  D --> H["💍 último perfil:<br/>¡es él mismo!"]
+```
 
 - **Desliza** a la derecha o a la izquierda, igual que en Tinder.
-- **Adivina quién es:** después de cada decisión tiene que adivinar qué amigo es esa chica. Si acierta suma 🎯, y si falla toma.
+- **Adivina quién es:** después de cada decisión tiene que adivinar qué amigo es. Si acierta suma 🎯, y si falla toma.
 - **Cobra cupones:** un like da un cupón de **cita** (un reto con ese amigo) y un rechazo da un cupón de **castigo** (lo elige el amigo).
-- **Juega por rondas:** los organizadores desbloquean las rondas durante el fin de semana.
-- **Revelación final:** el último perfil es el novio, con "¡ERES TÚ! 💍" y una foto de él con la novia.
+- **Juega por rondas:** los organizadores desbloquean las rondas durante el fin de semana, desde el celular o a distancia.
+- **Revelación final:** el último perfil es el novio, con "¡ERES TÚ! 💍" y una foto de él con su pareja.
 
-Funciona en iPhone y Android, es una sola página web sin instalar nada y queda guardada en el celular del novio. La usamos de verdad en una despedida y salió increíble.
+Funciona en iPhone y Android, es una sola página web sin instalar nada y queda guardada en el celular del protagonista. La usamos de verdad en una despedida, probada en Android y en iPhone, y salió increíble.
+
+**¿Despedida de soltera?** En `app/config.js` pon `fiesta: 'soltera'` y la app habla de "chicos" y "¿quién es él?". En los prompts de cada `ficha.md`, cambia "hermana gemela / mujer" por "hermano gemelo / hombre" y "feminizar" por "masculinizar" (barba, mandíbula más marcada, pelo corto).
 
 > **Antes de empezar:** pide permiso a tus amigos para usar sus fotos y nunca subas sus fotos reales a un repositorio público. Este repo ya ignora `amigos/*/fuentes/` en Git.
 

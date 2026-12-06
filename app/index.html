@@ -127,6 +127,9 @@ header{height:50px;display:flex;align-items:center;justify-content:space-between
 </div>
 <script>
 const P = CONFIG.perfiles, R = CONFIG.rondas, NR = R.length, N = P.length;
+const MINI = window.MINI || {};   // miniaturas borrosas, las genera exportar_fotos.py
+// despedida de soltero: amigos → chicas; de soltera: amigas → chicos
+const G = CONFIG.fiesta === 'soltera' ? {chicas:'chicos', ella:'él', la:'Lo', mismo:'misma'} : {chicas:'chicas', ella:'ella', la:'La', mismo:'mismo'};
 // los nombres para adivinar salen de los perfiles (incluye al novio para despistar)
 const AMIGOS = P.map(p => p.amigo).sort((x, y) => x.localeCompare(y, 'es'));
 // revisión de config.js: si algo no cuadra, se avisa en pantalla en vez de fallar en silencio
@@ -185,7 +188,7 @@ function render(){
   if(!S.empezo || fin || pausa) stage.replaceChildren();
   if(!S.empezo) return intro();
   if(fin) return final();
-  if(pausa) return ov(`<h1 class="g">Fin de la ronda ${S.ronda}</h1><p>Ya viste a ${S.idx} de ${P.length} chicas. Las demás aparecen en la ronda ${S.ronda+1}… cuando el organizador lo decida 😏</p><p style="margin-top:12px">Mientras tanto, cobra tus cupones.</p><button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink('Me equivoqué en la última')}`);
+  if(pausa) return ov(`<h1 class="g">Fin de la ronda ${S.ronda}</h1><p>Ya viste a ${S.idx} de ${P.length} ${G.chicas}. Las demás aparecen en la ronda ${S.ronda+1}… cuando el organizador lo decida 😏</p><p style="margin-top:12px">Mientras tanto, cobra tus cupones.</p><button class="big" data-a="cupones">🎟️ Ver cupones</button>${deshacerLink('Me equivoqué en la última')}`);
   const p = perfil(S.idx), sig = S.idx + 1 < P.length && rondaDe(S.idx+1) <= S.ronda ? perfil(S.idx+1) : null;
   // reusa las tarjetas que ya están en pantalla (fotos cargadas): la siguiente sube sin parpadeo
   const ya = id => [...stage.children].find(c => c.dataset.id === id && !c.dataset.fuera);
@@ -275,9 +278,9 @@ const resultado = (p, r, repetida) => `<h1 class="g">${r.ok ? '¡Correcto! 🎯'
 function decidir(like){
   const p = perfil(S.idx);
   if(p.id === 'novio') return registrar(p, like,
-    `<h1 class="g">¡ERES TÚ! 💍</h1><img class="reveal" src="${src('novio',3)}" width="900" height="1200" alt=""><p>${like ? 'Le diste like… a ti mismo. Por fin te conoces de verdad.' : 'Te rechazaste a ti mismo. Terapia urgente.'}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
+    `<h1 class="g">¡ERES TÚ! 💍</h1><img class="reveal" src="${src('novio',3)}" width="900" height="1200" alt=""><p>${like ? `Le diste like… a ti ${G.mismo}. Por fin te conoces de verdad.` : `Te rechazaste a ti ${G.mismo}. Terapia urgente.`}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
   if(S.adiv[p.id]) return registrar(p, like, resultado(p, S.adiv[p.id], true));   // volvió con ↶: no se re-adivina
-  ov(`<h1 class="g">${like ? "It's a Match!" : 'La rechazaste 💔'}</h1><img class="face" src="${src(p.id,0)}" alt=""><p><b>${p.nombre}</b> tiene un secreto…</p><h1 class="q">¿Quién es ella?</h1>
+  ov(`<h1 class="g">${like ? "It's a Match!" : `${G.la} rechazaste 💔`}</h1><img class="face" src="${src(p.id,0)}" alt=""><p><b>${p.nombre}</b> tiene un secreto…</p><h1 class="q">¿Quién es ${G.ella}?</h1>
     <div class="grid">${AMIGOS.map(a => `<button data-a="elige" data-v="${a}">${a}</button>`).join('')}</div>
     <button class="big" data-a="adivina" disabled>Elige un nombre</button>
     <button class="link" data-a="volver">${UNDO} Me equivoqué de botón</button>`).dataset.like = like ? 1 : '';
@@ -314,7 +317,7 @@ function tuto(){
 }
 
 function intro(){
-  ov(`<h1 class="g" style="font-size:clamp(38px,8vh,52px);font-size:clamp(38px,8dvh,52px)">${CONFIG.nombreApp}</h1><p>${N} chicas a menos de 2 metros de ti.</p>
+  ov(`<h1 class="g" style="font-size:clamp(38px,8vh,52px);font-size:clamp(38px,8dvh,52px)">${CONFIG.nombreApp}</h1><p>${N} ${G.chicas} a menos de 2 metros de ti.</p>
     <ol class="steps">
       <li><span>❤️</span><div><b>Desliza</b><br>Derecha si te gusta, izquierda si no.</div></li>
       <li><span>🤔</span><div><b>Adivina quién es</b><br>Si aciertas, sumas 🎯. Si fallas, tomas.</div></li>

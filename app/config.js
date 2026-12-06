@@ -3,6 +3,10 @@
 //  Ojo con las comillas: si un texto lleva un apóstrofo, escríbelo como \'  (ej: 'pa\' la casa').
 // ════════════════════════════════════════════════════════════════════
 const CONFIG = {
+  // 'soltero': los amigos del novio aparecen como chicas.  'soltera': las amigas de la novia aparecen como chicos.
+  // (En una despedida de soltera, la carpeta y el id de la protagonista igual se llaman 'novio'.)
+  fiesta: 'soltero',
+
   // Nombre de la app (logo y título). Truco: apodo del novio + "nder". Chino → chinder, Pato → patinder.
   nombreApp: 'chinder',
 
