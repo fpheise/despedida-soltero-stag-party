@@ -13,7 +13,7 @@ flowchart LR
   A["📸 3-4 fotos<br/>de cada amigo"] --> B["🤖 IA: retrato maestro<br/>(su 'hermana gemela')"]
   B --> C["🖼️ 3 fotos de perfil<br/>cita · hobby · su Instagram"]
   C --> D["📱 Chinder en el<br/>celular del novio"]
-  D --> E["❤️ / ✕ desliza"] --> F["🤔 adivina<br/>quién es"] --> G["🎟️ cupón de cita<br/>o castigo"]
+  D --> E["❤️ / ✕ desliza · 🤔 adivina<br/>· 🎟️ cupón o castigo"]
   D --> H["💍 último perfil:<br/>¡es él mismo!"]
 ```
 
@@ -102,6 +102,7 @@ Cada perfil tiene nombre, edad, el **apodo del amigo real** (la respuesta correc
 Si algo no cuadra, la app te avisa en pantalla qué corregir.
 
 ### 6. Exporta las fotos (1 min)
+Desde la carpeta principal del proyecto (`mi-despedida/`, no desde `app/`):
 ```bash
 pip3 install pillow          # una sola vez
 python3 app/exportar_fotos.py
