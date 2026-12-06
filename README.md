@@ -9,7 +9,7 @@
 ## Cómo funciona
 
 ```mermaid
-flowchart LR
+flowchart TD
   A["📸 3-4 fotos<br/>de cada amigo"] --> B["🤖 IA: retrato maestro<br/>(su 'hermana gemela')"]
   B --> C["🖼️ 3 fotos de perfil<br/>cita · hobby · su Instagram"]
   C --> D["📱 Chinder en el<br/>celular del novio"]
