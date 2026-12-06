@@ -7,7 +7,7 @@ const CONFIG = {
   idioma: 'es',
 
   // 'soltero': los amigos del novio aparecen como chicas.  'soltera': las amigas de la novia aparecen como chicos.
-  // (En una despedida de soltera, la carpeta y el id de la protagonista igual se llaman 'novio'.)
+  // (En una despedida de soltera, la carpeta y el id de la protagonista igual se llaman 'novio-groom'.)
   fiesta: 'soltero',
 
   // Nombre de la app (logo y título). Truco: apodo del novio + "nder". Chino → chinder, Pato → patinder.
@@ -28,7 +28,7 @@ const CONFIG = {
   revelacion: 'Sofía, la abogada bailarina comprometida, eres tú. Todas las chicas de Chinder son tus amigos. 🫶',
 
   // ── PERFILES ──
-  // id:        el nombre de la carpeta en amigos/ (las fotos se buscan en amigos/<id>/tinder/). El novio SIEMPRE es id 'novio'.
+  // id:        el nombre de la carpeta en friends-amigos/ (las fotos se buscan en friends-amigos/<id>/tinder-chinder/). El novio SIEMPRE es id 'novio-groom'.
   // nombre:    nombre de la versión femenina.   edad: número.
   // amigo:     cómo le dicen al amigo real (es la respuesta correcta de "¿quién es ella?"). Que no se repitan.
   // bio:       3 o 4 frases coquetas y chistosas basadas en su personalidad real. Puedes usar <br> para saltos de línea.
@@ -73,8 +73,8 @@ const CONFIG = {
       intereses:['🏋️ Gym','🍺 Cerveza','⚽ Fútbol','🐶 Perros'],
       red:'Si no te contesto, estoy en el gym… o te estoy ignorando.',
       reto:'Cada uno inventa un brindis de 5 segundos. El grupo elige el más fome y el que pierde sirve la próxima ronda.'},
-    // EL NOVIO: siempre id 'novio' y siempre sale último. Su carpeta lleva además la foto 4_*: la de la revelación final.
-    {id:'novio', nombre:'Sofía', edad:30, amigo:'El Novio', dist:'📍 más cerca de lo que crees',
+    // EL NOVIO: siempre id 'novio-groom' y siempre sale último. Su carpeta lleva además la foto 4_*: la de la revelación final.
+    {id:'novio-groom', nombre:'Sofía', edad:30, amigo:'El Novio', dist:'📍 más cerca de lo que crees',
       bio:'Abogada y bailarina. No sé por qué estoy en Chinder si estoy comprometida… debo andar buscando una parte de mí misma.',
       intereses:['⚽ Fútbol','🎮 Videojuegos','💃 Bailar','🎤 Karaoke'],
       red:'Tengo más lesiones que pichangas jugadas.',

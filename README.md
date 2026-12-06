@@ -6,7 +6,7 @@
 
 ![Pantallas: intro, perfil con fotos, perfil completo y "¿Quién es ella?"](docs/plantilla-1.png)
 ![Pantallas: tutorial, cupón de cita, revelación final "¡ERES TÚ!" y resumen con aciertos](docs/plantilla-2.png)
-<sub>Capturas de la plantilla con fotos de relleno. En la despedida real, cada tarjeta muestra la versión femenina de un amigo, generada con IA.</sub>
+<sub>Capturas de la plantilla: la tarjeta de Isidora usa una foto real de nuestra despedida y las demás son fotos de relleno. En la despedida real, cada tarjeta muestra la versión femenina de un amigo, generada con IA.</sub>
 
 ## Cómo funciona
 
@@ -31,32 +31,32 @@ Funciona en iPhone y Android, es una sola página web sin instalar nada y queda 
 
 **¿Despedida de soltera?** En `app/config.js` pon `fiesta: 'soltera'` y la app habla de "chicos" y "¿quién es él?". En los prompts de cada `ficha.md`, cambia "hermana gemela / mujer" por "hermano gemelo / hombre" y "feminizar" por "masculinizar" (barba, mandíbula más marcada, pelo corto).
 
-> **Antes de empezar:** pide permiso a tus amigos para usar sus fotos y nunca subas sus fotos reales a un repositorio público. Este repo ya ignora `amigos/*/fuentes/` en Git.
+> **Antes de empezar:** pide permiso a tus amigos para usar sus fotos y nunca subas sus fotos reales a un repositorio público. Este repo ya ignora `friends-amigos/*/fuentes/` en Git.
 
 ---
 
 ## Lo que hay en el repo
 
 ```
-amigos/
+friends-amigos/
   amiga-1/ … amiga-7/   una carpeta por amigo (agrega o borra las que necesites)
     ficha.md            ficha del personaje + todos los prompts listos para copiar
     fuentes/            fotos reales que te manda el amigo (NO se suben a Git)
     versiones/          intentos del retrato maestro
     maestro.png         el retrato aprobado: la "fuente de verdad" de su cara
-    tinder/             las 3 fotos finales del perfil: 1_cita, 2_hobby, 3_instagram
-  novio/                lo mismo + tinder/4_revelacion.png (la foto final)
+    tinder-chinder/     las 3 fotos finales del perfil: 1_cita, 2_hobby, 3_instagram
+  novio-groom/          lo mismo + tinder-chinder/4_revelacion.png (la foto final)
 app/
   config.js             ← EL ÚNICO ARCHIVO QUE EDITAS: idioma, nombres, bios, retos, rondas
   config.en.js          el mismo ejemplo en inglés
   index.html            la app (no hace falta tocarla)
-  exportar_fotos.py     pasa las fotos de amigos/*/tinder a la app, livianas para el celular
+  exportar_fotos.py     pasa las fotos de friends-amigos/*/tinder-chinder a la app, livianas para el celular
   fotos/, mini.js       generados por exportar_fotos.py
 scripts/
   generar_foto.sh       opcional: genera imágenes con Codex CLI en vez de a mano
 ```
 
-La plantilla funciona apenas la descargas: trae 7 amigas de ejemplo y un novio con fotos de relleno. Ábrela, juega y después reemplaza todo por tu grupo.
+La plantilla funciona apenas la descargas: trae 7 amigas de ejemplo y un novio con fotos de relleno, salvo `amiga-3`, que trae una foto real generada con IA (de nuestra despedida) para que veas el resultado que buscas. Ábrela, juega y después reemplaza todo por tu grupo.
 
 ---
 
@@ -70,12 +70,12 @@ cd app && python3 -m http.server 8000
 Abre http://localhost:8000/?prueba=1 en el navegador. Con `?prueba=1` está todo desbloqueado y no se guarda nada.
 
 ### 1. Arma las carpetas (10 min)
-- Una carpeta por amigo dentro de `amigos/`, con un nombre corto sin espacios (`amiga-1`, `juanita`…). Copia una carpeta existente para tener la `ficha.md`.
-- La del novio se llama siempre **`novio`**.
+- Una carpeta por amigo dentro de `friends-amigos/`, con un nombre corto sin espacios (`amiga-1`, `juanita`…). Copia una carpeta existente para tener la `ficha.md`.
+- La del novio se llama siempre **`novio-groom`**.
 - ¿Son 5 amigos? Borra las carpetas que sobran. ¿Son 12? Copia más.
 
 ### 2. Pide las fotos (1 día)
-A cada amigo, en privado: **3 o 4 fotos** (de frente con buena luz y sin lentes, de perfil a 3/4, sonriendo, de cuerpo entero). Van en `amigos/<id>/fuentes/`. Del novio, también una foto con la novia o de la propuesta para la revelación final.
+A cada amigo, en privado: **3 o 4 fotos** (de frente con buena luz y sin lentes, de perfil a 3/4, sonriendo, de cuerpo entero). Van en `friends-amigos/<id>/fuentes/`. Del novio, también una foto con la novia o de la propuesta para la revelación final.
 
 ### 3. Completa cada `ficha.md` (15 min por amigo)
 Quién es, su personalidad, hobbies, mañas y fotos de su Instagram que se puedan recrear. Define para cada versión femenina un **nombre, una edad, un pelo distinto y un estilo**. Si no lo haces, la IA las deja a todas con la misma cara genérica.
@@ -86,10 +86,10 @@ Usa ChatGPT o Gemini, o Codex CLI con `scripts/generar_foto.sh`. Los prompts est
 1. **Ficha técnica del rostro:** chat nuevo con las fotos adjuntas, todavía sin generar imágenes.
 2. **Retrato maestro:** "crea a su hermana gemela". Repite hasta que te guste y guárdalo como `maestro.png`.
 3. **Las 3 fotos del perfil, adjuntando siempre el `maestro.png`:**
-   - `tinder/1_cita.png`: atractiva y segura.
-   - `tinder/2_hobby.png`: su hobby o su sello de personalidad.
-   - `tinder/3_instagram.png`: recrea una foto real de su Instagram.
-4. **Del novio, además:** `tinder/4_revelacion.png`.
+   - `tinder-chinder/1_cita.png`: atractiva y segura.
+   - `tinder-chinder/2_hobby.png`: su hobby o su sello de personalidad.
+   - `tinder-chinder/3_instagram.png`: recrea una foto real de su Instagram.
+4. **Del novio, además:** `tinder-chinder/4_revelacion.png`.
 
 **Reglas que aprendimos a la mala:**
 - **Un chat nuevo por amigo.** Nunca subas fotos de dos amigos en la misma conversación, porque las caras se mezclan.

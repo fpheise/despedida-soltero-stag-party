@@ -2,7 +2,7 @@
 .env*
 .vercel/
 # fotos reales de tus amigos: NUNCA a un repo público
-amigos/*/fuentes/*
-!amigos/*/fuentes/.gitkeep
+friends-amigos/*/fuentes/*
+!friends-amigos/*/fuentes/.gitkeep
 .DS_Store
 __pycache__/

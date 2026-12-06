@@ -9,7 +9,7 @@ const CONFIG = {
 
   // 'soltero' (stag / bachelor party): the groom's friends show up as girls.
   // 'soltera' (hen / bachelorette party): the bride's friends show up as guys.
-  // (At a bachelorette party, the bride's folder and id are still called 'novio'.)
+  // (At a bachelorette party, the bride's folder and id are still called 'novio-groom'.)
   fiesta: 'soltero',
 
   // App name (logo and title). Tip: the groom's nickname + "nder". Mike → mikender, Tom → tomnder.
@@ -30,7 +30,7 @@ const CONFIG = {
   revelacion: 'Sophie, the engaged lawyer who loves to dance, is you. Every girl on Chinder is one of your friends. 🫶',
 
   // ── PROFILES ──
-  // id:        the folder name inside amigos/ (photos are read from amigos/<id>/tinder/). The groom is ALWAYS id 'novio'.
+  // id:        the folder name inside friends-amigos/ (photos are read from friends-amigos/<id>/tinder-chinder/). The groom is ALWAYS id 'novio-groom'.
   // nombre:    name of the female version.   edad: age (number).
   // amigo:     what everyone calls the real friend (the right answer to "who is she?"). No duplicates.
   // bio:       3 or 4 flirty, funny lines based on his real personality. Use <br> for line breaks.
@@ -75,8 +75,8 @@ const CONFIG = {
       intereses:['🏋️ Gym','🍺 Beer','⚽ Football','🐶 Dogs'],
       red:'If I don\'t answer, I\'m at the gym… or ignoring you.',
       reto:'Each of you makes up a 5-second toast. The group picks the lamest one and the loser pours the next round.'},
-    // THE GROOM: always id 'novio' and always last. His folder also has photo 4_*: the final reveal photo.
-    {id:'novio', nombre:'Sophie', edad:30, amigo:'The Groom', dist:'📍 closer than you think',
+    // THE GROOM: always id 'novio-groom' and always last. His folder also has photo 4_*: the final reveal photo.
+    {id:'novio-groom', nombre:'Sophie', edad:30, amigo:'The Groom', dist:'📍 closer than you think',
       bio:'Lawyer and dancer. Not sure why I\'m on Chinder if I\'m engaged… must be looking for a part of myself.',
       intereses:['⚽ Football','🎮 Video games','💃 Dancing','🎤 Karaoke'],
       red:'I have more injuries than games played.',

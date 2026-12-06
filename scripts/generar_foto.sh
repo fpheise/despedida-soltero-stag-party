@@ -3,12 +3,12 @@
 # Un proceso por amigo y por foto: nunca mezcla fotos de dos amigos en la misma llamada.
 #
 #   Retrato maestro (adjunta todas las fotos de fuentes/):
-#     scripts/generar_foto.sh maestro amigos/amiga-1 prompt.txt
-#       → amigos/amiga-1/versiones/maestro_<hora>.png  (revisa, y copia el bueno como amigos/amiga-1/maestro.png)
+#     scripts/generar_foto.sh maestro friends-amigos/amiga-1 prompt.txt
+#       → friends-amigos/amiga-1/versiones/maestro_<hora>.png  (revisa, y copia el bueno como friends-amigos/amiga-1/maestro.png)
 #
 #   Foto del perfil (adjunta maestro.png y, opcional, una foto real de referencia de escena):
-#     scripts/generar_foto.sh foto amigos/amiga-1 prompt.txt 1_cita [amigos/amiga-1/fuentes/ig.jpg]
-#       → amigos/amiga-1/tinder/1_cita.png
+#     scripts/generar_foto.sh foto friends-amigos/amiga-1 prompt.txt 1_cita [friends-amigos/amiga-1/fuentes/ig.jpg]
+#       → friends-amigos/amiga-1/tinder-chinder/1_cita.png
 #
 # prompt.txt = el texto del prompt (sácalo de la ficha.md de cada amigo).
 set -e
@@ -23,7 +23,7 @@ else
   [[ -f "$d/maestro.png" && -n "$salida" ]] || { echo "falta $d/maestro.png o el nombre de salida (ej: 1_cita)"; exit 1 }
   cp "$d/maestro.png" "$w/base.png"; imgs=(-i "$w/base.png")
   [[ -n "$ref" ]] && cp "$ref" "$w/ref.${ref:e}" && imgs+=(-i "$w/ref.${ref:e}")
-  dest="$d/tinder/$salida.png"
+  dest="$d/tinder-chinder/$salida.png"
 fi
 cd "$w"
 { printf 'Usa tu herramienta integrada image_gen (NO scripts, NO API) para generar UNA imagen vertical 3:4.\n\n'; cat "$prompt"

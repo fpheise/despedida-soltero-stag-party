@@ -131,7 +131,7 @@ const MINI = window.MINI || {};   // miniaturas borrosas, las genera exportar_fo
 // textos de la app en español e inglés (CONFIG.idioma). Despedida de soltero: amigos → chicas; de soltera: amigas → chicos
 const EN = CONFIG.idioma === 'en', F = CONFIG.fiesta === 'soltera';
 const T = EN ? (g => ({lang:'en', ...g,
-  errNovio:'Missing the profile with id "novio".', errId:'Two profiles have the same id.', errRondas:(r,n) => `The rounds (${r}) must add up to ${n}, the number of profiles.`, revisa:'Check config.js',
+  errNovio:'Missing the profile with id "novio-groom".', errId:'Two profiles have the same id.', errRondas:(r,n) => `The rounds (${r}) must add up to ${n}, the number of profiles.`, revisa:'Check config.js',
   aciertos:'Correct guesses', pendTit:'Coupons to redeem', prog:'Progress', deshacerUlt:'Undo the last decision', rechazar:'Nope', porCobrar:'to redeem',
   finRonda:r => `End of round ${r}`, pausa:(i,n,r) => `You've seen ${i} of ${n} ${g.chicas}. The rest show up in round ${r}… whenever the organizer decides 😏`, mientras:'Meanwhile, go redeem your coupons.', verCupones:'🎟️ See coupons', equivUlt:'Oops, undo the last one',
   dist:'📍 less than 6 feet away', verPerfil:'See full profile', sobre:'ABOUT ME', intereses:'INTERESTS', pie:'← nope · swipe the card · like →',
@@ -147,7 +147,7 @@ const T = EN ? (g => ({lang:'en', ...g,
   panel:'Organizer panel', estado:(r,nr,p,n) => `Unlocked round: <b>${r}</b> of ${nr} · Profile ${p} of ${n}`, prueba:' · TEST MODE', desbloquear:r => `Unlock round ${r}`, deshacerBtn:'Undo last decision', reiniciar:'Reset everything', cerrar:'Close', seguro:'Sure? Tap again to erase everything'
 }))(F ? {chicas:'guys', ella:'he', la:'him', novio:'the bride'} : {chicas:'girls', ella:'she', la:'her', novio:'the groom'})
 : (g => ({lang:'es', ...g,
-  errNovio:'Falta el perfil con id "novio".', errId:'Hay dos perfiles con el mismo id.', errRondas:(r,n) => `Las rondas (${r}) tienen que sumar ${n}, la cantidad de perfiles.`, revisa:'Revisa config.js',
+  errNovio:'Falta el perfil con id "novio-groom".', errId:'Hay dos perfiles con el mismo id.', errRondas:(r,n) => `Las rondas (${r}) tienen que sumar ${n}, la cantidad de perfiles.`, revisa:'Revisa config.js',
   aciertos:'Aciertos', pendTit:'Cupones pendientes', prog:'Progreso', deshacerUlt:'Deshacer la última decisión', rechazar:'Rechazar', porCobrar:'por cobrar',
   finRonda:r => `Fin de la ronda ${r}`, pausa:(i,n,r) => `Ya viste a ${i} de ${n} ${g.chicas}. ${g.demas} aparecen en la ronda ${r}… cuando el organizador lo decida 😏`, mientras:'Mientras tanto, cobra tus cupones.', verCupones:'🎟️ Ver cupones', equivUlt:'Me equivoqué en la última',
   dist:'📍 a menos de 2 metros de ti', verPerfil:'Ver perfil completo', sobre:'SOBRE MÍ', intereses:'INTERESES', pie:'← nope · desliza la tarjeta · like →',
@@ -165,7 +165,7 @@ const T = EN ? (g => ({lang:'en', ...g,
 // los nombres para adivinar salen de los perfiles (incluye al novio para despistar)
 const AMIGOS = P.map(p => p.amigo).sort((x, y) => x.localeCompare(y, T.lang));
 // revisión de config.js: si algo no cuadra, se avisa en pantalla en vez de fallar en silencio
-const ERROR = !P.some(p => p.id === 'novio') ? T.errNovio
+const ERROR = !P.some(p => p.id === 'novio-groom') ? T.errNovio
   : new Set(P.map(p => p.id)).size !== N ? T.errId
   : R.reduce((s, r) => s + r, 0) !== N ? T.errRondas(R.join(' + '), N) : '';
 const src = (id,i) => `fotos/${id}-${i+1}.webp`;
@@ -174,7 +174,7 @@ const KEY = 'chinder-v3';
 // desbloqueo a distancia: subir este número y publicar; al recargar el novio pasa a esa ronda (nunca baja)
 const RONDA_MIN = Math.min(CONFIG.rondaMinima || 1, NR);
 // orden aleatorio de las amigas; el novio siempre al final
-const barajar = () => { const a = P.filter(p => p.id !== 'novio').map(p => p.id); for(let i = a.length-1; i > 0; i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]] } return [...a, 'novio'] };
+const barajar = () => { const a = P.filter(p => p.id !== 'novio-groom').map(p => p.id); for(let i = a.length-1; i > 0; i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]] } return [...a, 'novio-groom'] };
 // estado: cupones[i] es la decisión sobre orden[i] (siempre cupones.length === idx).
 // adiv guarda cada adivinanza y NO se borra al deshacer: deshacer solo cambia ♥/✕, no permite re-adivinar.
 const nuevo = () => ({ronda: PRUEBA ? NR : RONDA_MIN, idx: 0, cupones: [], adiv: {}, empezo: false, orden: barajar()});
@@ -193,7 +193,7 @@ function guardar(){ if(!PRUEBA) try{ localStorage.setItem(KEY, JSON.stringify(S)
 
 // precarga desde que abre la página (mientras lee la intro), en el orden en que se van a ver y de a 3:
 // la tarjeta que viene siempre termina primero en vez de repartirse la señal con las 25
-(() => { const cola = [...S.orden.slice(S.idx).flatMap(id => [0,1,2].map(i => src(id,i))), src('novio',3)];
+(() => { const cola = [...S.orden.slice(S.idx).flatMap(id => [0,1,2].map(i => src(id,i))), src('novio-groom',3)];
   const sig = () => { const s = cola.shift(); if(!s) return; const im = new Image(); im.onload = im.onerror = sig; im.src = s };
   sig(); sig(); sig() })();
 
@@ -309,8 +309,8 @@ const resultado = (p, r, repetida) => `<h1 class="g">${r.ok ? T.correcto : T.noo
 
 function decidir(like){
   const p = perfil(S.idx);
-  if(p.id === 'novio') return registrar(p, like,
-    `<h1 class="g">${T.eresTu}</h1><img class="reveal" src="${src('novio',3)}" width="900" height="1200" alt=""><p>${like ? T.likeTi : T.rechTi}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
+  if(p.id === 'novio-groom') return registrar(p, like,
+    `<h1 class="g">${T.eresTu}</h1><img class="reveal" src="${src('novio-groom',3)}" width="900" height="1200" alt=""><p>${like ? T.likeTi : T.rechTi}</p><p style="margin-top:10px">${CONFIG.revelacion}</p>`);
   if(S.adiv[p.id]) return registrar(p, like, resultado(p, S.adiv[p.id], true));   // volvió con ↶: no se re-adivina
   ov(`<h1 class="g">${like ? "It's a Match!" : T.rechazaste}</h1><img class="face" src="${src(p.id,0)}" alt=""><p><b>${p.nombre}</b> ${T.secreto}</p><h1 class="q">${T.quien}</h1>
     <div class="grid">${AMIGOS.map(a => `<button data-a="elige" data-v="${a}">${a}</button>`).join('')}</div>
@@ -319,11 +319,11 @@ function decidir(like){
 }
 
 function registrar(p, like, cabecera){
-  const cita = like || p.id === 'novio';
+  const cita = like || p.id === 'novio-groom';
   const c = {amigo: p.amigo, nombre: p.nombre, id: p.id, tipo: cita ? 'Cita' : 'Castigo', like, hecho: false,
     texto: cita ? p.reto : T.castigo(p.amigo)};
   S.cupones.push(c); S.idx++; guardar(); hud();
-  ov(`${cabecera}${cupHTML(c)}<p style="margin-top:10px;font-size:14px;color:#a1a1a6">${T.cobra(p.id === 'novio' ? T.grupo : p.amigo, CONFIG.cuando)}</p><button class="big" data-a="seguir">${T.seguir}</button>${deshacerLink(T.volverA(p.nombre))}`);
+  ov(`${cabecera}${cupHTML(c)}<p style="margin-top:10px;font-size:14px;color:#a1a1a6">${T.cobra(p.id === 'novio-groom' ? T.grupo : p.amigo, CONFIG.cuando)}</p><button class="big" data-a="seguir">${T.seguir}</button>${deshacerLink(T.volverA(p.nombre))}`);
 }
 
 const puedeDeshacer = () => S.cupones.length && !S.cupones.at(-1).hecho;   // un cupón ya cobrado no se deshace

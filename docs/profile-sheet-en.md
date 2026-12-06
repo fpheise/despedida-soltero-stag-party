@@ -1,6 +1,6 @@
 # Profile sheet: __FRIEND__
 
-> English version of each friend's `ficha.md`. Copy it into every folder in `amigos/` (you can replace `ficha.md` with it).
+> English version of each friend's `ficha.md`. Copy it into every folder in `friends-amigos/` (you can replace `ficha.md` with it).
 > Fill it in with what you know about your friend and his Instagram. It is the source of truth for his female version.
 > **Golden rule:** one new AI chat per friend. Never upload photos of two friends in the same conversation, because the faces blend.
 
@@ -57,9 +57,9 @@ Image 1 (maestro.png) is the ONLY identity source: same face, eyes, eyebrows, no
 Scene: [SCENE].
 Casual iPhone photo for a dating app, natural light, slightly imperfect, real skin texture, vertical 3:4. Eyes visible and face unobstructed. If full body, the person fills 70-80% of the frame height. Friendly, natural photo, no explicit content.
 ```
-- `tinder/1_cita.png`: attractive, confident scene (date, party, beach). Scene:
-- `tinder/2_hobby.png`: doing her hobby or showing her personality trademark. Scene:
-- `tinder/3_instagram.png`: recreates a real photo from his Instagram. Attach that photo as image 2 and add: *"Image 2 is ONLY a scene reference (background, light, framing, pose). Completely replace the person with the woman from image 1; keep nothing of his face or masculine proportions."* Scene:
+- `tinder-chinder/1_cita.png`: attractive, confident scene (date, party, beach). Scene:
+- `tinder-chinder/2_hobby.png`: doing her hobby or showing her personality trademark. Scene:
+- `tinder-chinder/3_instagram.png`: recreates a real photo from his Instagram. Attach that photo as image 2 and add: *"Image 2 is ONLY a scene reference (background, light, framing, pose). Completely replace the person with the woman from image 1; keep nothing of his face or masculine proportions."* Scene:
 
 ## If the face drifts
 ```
