@@ -173,6 +173,8 @@ const PRUEBA = new URLSearchParams(location.search).has('prueba');
 const KEY = 'chinder-v3';
 // desbloqueo a distancia: subir este número y publicar; al recargar el novio pasa a esa ronda (nunca baja)
 const RONDA_MIN = Math.min(CONFIG.rondaMinima || 1, NR);
+// sin guardarPartida, cada vez que se abre o recarga la página parte de cero con un orden nuevo
+const GUARDAR = CONFIG.guardarPartida === true;
 // orden aleatorio de las amigas; el novio siempre al final
 const barajar = () => { const a = P.filter(p => p.id !== 'novio-groom').map(p => p.id); for(let i = a.length-1; i > 0; i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]] } return [...a, 'novio-groom'] };
 // estado: cupones[i] es la decisión sobre orden[i] (siempre cupones.length === idx).
@@ -185,11 +187,11 @@ let S = cargar(), busy = false, vuelve = false;
 
 // shortcut: estado solo en este navegador; si se cambia de celular se parte de cero (el panel permite saltar rondas).
 function cargar(){
-  if(PRUEBA) return nuevo();
+  if(PRUEBA || !GUARDAR) return nuevo();
   try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.orden && s.orden.length === P.length && s.orden.every(id => P.some(p => p.id === id)) && s.adiv && s.cupones.length === s.idx){ s.ronda = Math.max(s.ronda, RONDA_MIN); return s } }catch{}
   return nuevo();
 }
-function guardar(){ if(!PRUEBA) try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch{} }
+function guardar(){ if(GUARDAR && !PRUEBA) try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch{} }
 
 // precarga desde que abre la página (mientras lee la intro), en el orden en que se van a ver y de a 3:
 // la tarjeta que viene siempre termina primero en vez de repartirse la señal con las 25

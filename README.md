@@ -25,7 +25,7 @@ flowchart TD
 - **Juega por rondas:** los organizadores desbloquean las rondas durante el fin de semana, desde el celular o a distancia.
 - **Revelación final:** el último perfil es el novio, con "¡ERES TÚ! 💍" y una foto de él con su pareja.
 
-Funciona en iPhone y Android, es una sola página web sin instalar nada y queda guardada en el celular del protagonista. La usamos de verdad en una despedida, probada en Android y en iPhone, y salió increíble.
+Funciona en iPhone y Android, es una sola página web sin instalar nada y cada vez que se recarga parte de cero con las amigas en otro orden (el novio siempre al final), así se puede volver a jugar o mostrársela a otros. La usamos de verdad en una despedida, probada en Android y en iPhone, y salió increíble.
 
 **¿En inglés?** En `app/config.js` pon `idioma: 'en'`. Hay un ejemplo completo en `app/config.en.js`.
 
@@ -154,11 +154,11 @@ Un flujo que nos funcionó con Claude Code:
 |---|---|
 | Link para el novio | `https://tu-proyecto.vercel.app`, **sin** `?prueba=1`. Que lo abra en Chrome o Safari, no dentro de WhatsApp. |
 | Link de prueba para los amigos | `https://tu-proyecto.vercel.app/?prueba=1`: todo desbloqueado y no se guarda nada. |
-| Desbloquear la siguiente ronda | **Opción A, en su celular:** mantén apretado el logo **3 segundos**, se abre el panel secreto y tocas "Desbloquear ronda 2". **Opción B, a distancia:** en `config.js` sube `rondaMinima` a 2, vuelve a publicar y el novio recarga. No pierde nada. |
+| Desbloquear la siguiente ronda | **Opción A, en su celular:** mantén apretado el logo **3 segundos**, se abre el panel secreto y tocas "Desbloquear ronda 2". **Opción B, a distancia:** en `config.js` sube `rondaMinima` a 2, vuelve a publicar y el novio recarga: parte con esa ronda desbloqueada. Con `guardarPartida: true` además conserva lo que ya jugó. |
 | Se equivocó de botón | Tiene un botón para volver atrás. El panel también tiene "Deshacer última decisión". |
 | Cobrar cupones | 🎟️ arriba a la derecha. Se marcan como cobrados en su celular. |
 
-**Ojo:** la partida se guarda en el navegador del celular del novio. Si abre el link en otro navegador o en otro celular, parte de cero, aunque con las rondas que ya estén desbloqueadas a distancia.
+**Ojo:** por defecto, abrir o recargar la página reinicia el juego con un orden nuevo, para volver a jugar o mostrárselo a otros. Si juegan por rondas durante varios días, pon `guardarPartida: true` en `config.js`: la partida queda guardada en el navegador del celular del novio (en otro navegador u otro celular parte de cero, con las rondas ya desbloqueadas a distancia). Sin eso, cuidado: el iPhone a veces recarga solo las pestañas que llevan rato en segundo plano.
 
 ## Lo que aprendimos probando con amigos reales
 - **Por hábito de Instagram, la gente desliza para cambiar de foto.** Por eso hay un tutorial al inicio y hay que arrastrar la tarjeta más de un tercio de la pantalla para decidir.

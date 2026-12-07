@@ -20,9 +20,14 @@ const CONFIG = {
   // Ej. con 8 perfiles: [3, 3, 2]. Con 6: [2, 2, 2]. Si quieres todo de una: [8].
   rondas: [3, 3, 2],
 
-  // Desbloqueo a distancia: súbelo a 2 (o 3), vuelve a publicar, y cuando el novio recargue pasa a esa ronda sin perder nada.
+  // Desbloqueo a distancia: súbelo a 2 (o 3), vuelve a publicar, y cuando el novio recargue parte con esa ronda desbloqueada.
   // También se puede desbloquear desde el panel secreto (mantener apretado el logo 3 segundos en el celular del novio).
   rondaMinima: 1,
+
+  // false: cada vez que se abre o recarga la página, el juego parte de cero con las amigas en otro orden (el novio siempre al final).
+  //        Sirve para volver a jugar o mostrárselo a otros.
+  // true:  la partida queda guardada en el celular del novio y recargar no la reinicia. Úsalo si juegan por rondas durante varios días.
+  guardarPartida: false,
 
   // Texto de la revelación final, cuando el novio descubre que el último perfil es él.
   revelacion: 'Sofía, la abogada bailarina comprometida, eres tú. Todas las chicas de Chinder son tus amigos. 🫶',

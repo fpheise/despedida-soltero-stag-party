@@ -25,7 +25,7 @@ flowchart TD
 - **Play in rounds:** the organizers unlock rounds during the weekend, from the phone itself or remotely.
 - **Final reveal:** the last profile is the groom himself, with "IT'S YOU! 💍" and a photo of him with his partner.
 
-It works on iPhone and Android, it's a single web page with nothing to install, and it saves the game on the guest of honor's phone. We used it for real at a stag party, tested on Android and iPhone, and it was a hit.
+It works on iPhone and Android, it's a single web page with nothing to install, and every reload starts over with the girls in a new order (the groom always last), so you can play again or show it to others. We used it for real at a stag party, tested on Android and iPhone, and it was a hit.
 
 **The app speaks English or Spanish:** set `idioma: 'en'` or `idioma: 'es'` in `app/config.js`. The template ships with a Spanish example in `config.js` and the same example in English in `config.en.js`.
 
@@ -161,11 +161,11 @@ A flow that worked for us with Claude Code:
 |---|---|
 | Link for the groom | `https://your-project.vercel.app`, **without** `?prueba=1`. He should open it in Chrome or Safari, not inside WhatsApp. |
 | Test link for friends | `https://your-project.vercel.app/?prueba=1`: everything unlocked, nothing saved. |
-| Unlock the next round | **Option A, on his phone:** press and hold the logo for **3 seconds**, the secret panel opens and you tap "Unlock round 2". **Option B, remotely:** in `config.js` raise `rondaMinima` to 2, publish again and the groom reloads. He loses nothing. |
+| Unlock the next round | **Option A, on his phone:** press and hold the logo for **3 seconds**, the secret panel opens and you tap "Unlock round 2". **Option B, remotely:** in `config.js` raise `rondaMinima` to 2, publish again and the groom reloads: he starts with that round unlocked. With `guardarPartida: true` he also keeps what he already played. |
 | He hit the wrong button | There's an undo button. The panel also has "Undo last decision". |
 | Redeem coupons | 🎟️ at the top right. They're marked as redeemed on his phone. |
 
-**Heads up:** the game is saved in the browser on the groom's phone. If he opens the link in another browser or on another phone, he starts from scratch, although with any rounds already unlocked remotely.
+**Heads up:** by default, opening or reloading the page restarts the game in a new order, so you can play again or show it to others. If you play in rounds over several days, set `guardarPartida: true` in `config.js`: the game is then saved in the browser on the groom's phone (another browser or phone starts from scratch, with any rounds already unlocked remotely). Without it, careful: iPhones sometimes reload tabs that have been in the background for a while.
 
 ## What we learned testing with real friends
 - **Out of Instagram habit, people swipe to change photos.** That's why there's a tutorial at the start and you have to drag the card more than a third of the screen to decide.

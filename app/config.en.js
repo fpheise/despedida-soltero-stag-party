@@ -22,9 +22,14 @@ const CONFIG = {
   // E.g. 8 profiles: [3, 3, 2]. 6 profiles: [2, 2, 2]. All at once: [8].
   rondas: [3, 3, 2],
 
-  // Remote unlock: raise it to 2 (or 3), publish again, and when the groom reloads he moves to that round without losing anything.
+  // Remote unlock: raise it to 2 (or 3), publish again, and when the groom reloads he starts with that round unlocked.
   // You can also unlock from the secret panel (press and hold the logo for 3 seconds on the groom's phone).
   rondaMinima: 1,
+
+  // false: every time the page is opened or reloaded, the game starts over with the girls in a new order (the groom always last).
+  //        Handy for playing again or showing it to others.
+  // true:  the game is saved on the groom's phone and reloading doesn't restart it. Use it if you play in rounds over several days.
+  guardarPartida: false,
 
   // Final reveal text, when the groom finds out the last profile is him.
   revelacion: 'Sophie, the engaged lawyer who loves to dance, is you. Every girl on Chinder is one of your friends. 🫶',
